@@ -40,6 +40,8 @@ from phishing_xai.baselines import (
     DEFAULT_SEEDS,
     RANDOM_SEARCH_TRIALS,
     aggregate_seed_results,
+    assert_baseline_on_cpu,
+    baseline_device_type,
     bootstrap_f1_ci,
     bootstrap_precision_ci,
     build_dummy,
@@ -331,16 +333,24 @@ def _fit_distilbert(
     }
     # CPU latency on the fitted wrapper (median of 200, batch 1), plus GPU
     # latency when CUDA is available — the same views evaluate_baseline
-    # records for the other baselines.
+    # records for the other baselines. The wrapper is built on the
+    # training device (CUDA when available), so CPU timing must move it
+    # to CPU first and prove the move — timing it while still on CUDA was
+    # the CPU-latency bug (same class as run_distilbert_final.py).
     try:
+        wrapper.set_device(torch.device("cpu"))
+        assert_baseline_on_cpu(wrapper)
         result["latency_cpu_ms"] = measure_latency(wrapper.predict_proba, test_texts, n=200)
+        result["latency_cpu_ms"]["device"] = baseline_device_type(wrapper)
     except Exception as exc:
         logger.warning(f"DistilBERT CPU latency measurement failed: {exc}")
         result["latency_cpu_ms"] = {"latency_ms_per_email_median": None, "n_timed": 0}
     if torch.cuda.is_available():
         try:
             wrapper.set_device(torch.device("cuda"))
+            assert baseline_device_type(wrapper) == "cuda"
             result["latency_gpu_ms"] = measure_latency(wrapper.predict_proba, test_texts, n=200)
+            result["latency_gpu_ms"]["device"] = baseline_device_type(wrapper)
         except Exception as exc:
             logger.warning(f"DistilBERT GPU latency measurement failed: {exc}")
         finally:
@@ -486,6 +496,12 @@ def main(argv: Optional[List[str]] = None) -> int:
                         config=config, seed=seed, device=device,
                     )
                     train_seconds = time.perf_counter() - start
+                    # Torch baselines train on CUDA when available; the
+                    # "CPU" latency inside evaluate_baseline must be timed
+                    # on CPU, so move the model first and prove the move
+                    # (evaluate_baseline repeats this defensively).
+                    model.set_device(torch.device("cpu"))
+                    assert_baseline_on_cpu(model)
                     result = evaluate_baseline(model, test_texts, test_labels)
                     result["seed"] = seed
                     result["train_seconds"] = train_seconds
@@ -496,9 +512,11 @@ def main(argv: Optional[List[str]] = None) -> int:
                     if torch.cuda.is_available():
                         try:
                             model.set_device(torch.device("cuda"))
+                            assert baseline_device_type(model) == "cuda"
                             result["latency_gpu_ms"] = measure_latency(
                                 model.predict_proba, test_texts, n=200
                             )
+                            result["latency_gpu_ms"]["device"] = baseline_device_type(model)
                         except Exception as exc:
                             logger.warning(f"GPU latency measurement failed: {exc}")
                         finally:

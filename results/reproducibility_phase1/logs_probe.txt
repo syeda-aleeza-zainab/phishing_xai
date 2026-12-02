@@ -1,0 +1,88 @@
+{
+  "probe": "stage_d_artefact_probe",
+  "environment": {
+    "python": "3.12.3",
+    "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+    "cpu_count": 4,
+    "torch": "2.15.0+cpu",
+    "cuda_available": false,
+    "nvidia_smi": null,
+    "mem_total": "MemTotal:        8124612 kB"
+  },
+  "checks": [
+    {
+      "model": "roberta",
+      "path": "results/best_model.pt",
+      "loader": "load_trained_roberta",
+      "exists": false,
+      "load_attempt": "not attempted (file absent)",
+      "status": "BLOCKED: checkpoint/artefact file does not exist in repo"
+    },
+    {
+      "model": "bilstm",
+      "path": "results/bilstm/best_bilstm.pt",
+      "loader": "load_baseline_model",
+      "exists": false,
+      "load_attempt": "not attempted (file absent)",
+      "status": "BLOCKED: checkpoint/artefact file does not exist in repo"
+    },
+    {
+      "model": "cnn",
+      "path": "results/cnn/best_cnn.pt",
+      "loader": "load_baseline_model",
+      "exists": false,
+      "load_attempt": "not attempted (file absent)",
+      "status": "BLOCKED: checkpoint/artefact file does not exist in repo"
+    },
+    {
+      "model": "distilbert",
+      "path": "results/distilbert/seed_42/best_distilbert.pt",
+      "loader": "load_distilbert_model",
+      "exists": false,
+      "load_attempt": "not attempted (file absent)",
+      "status": "BLOCKED: checkpoint/artefact file does not exist in repo"
+    },
+    {
+      "model": "tfidf_lr",
+      "path": "results/baselines/best_tfidf_lr.pt",
+      "loader": "load_baseline_model",
+      "exists": false,
+      "load_attempt": "not attempted (file absent)",
+      "status": "BLOCKED: checkpoint/artefact file does not exist in repo"
+    },
+    {
+      "model": "tfidf_svm",
+      "path": "results/baselines/best_tfidf_svm.pt",
+      "loader": "load_baseline_model",
+      "exists": false,
+      "load_attempt": "not attempted (file absent)",
+      "status": "BLOCKED: checkpoint/artefact file does not exist in repo"
+    },
+    {
+      "model": "roberta",
+      "load_attempt": "FileNotFoundError: Trained checkpoint not found locally: /home/hatch/workspace/phishing_xai_impl/results/best_model.pt (Hard rule: do NOT retrain. Provide an existing checkpoint or pass --allow_pretrained_fallback.)",
+      "status": "BLOCKED"
+    },
+    {
+      "model": "bilstm",
+      "load_attempt": "FileNotFoundError: Baseline artefact not found: /home/hatch/workspace/phishing_xai_impl/results/bilstm/best_bilstm.pt",
+      "status": "BLOCKED"
+    },
+    {
+      "model": "distilbert",
+      "load_attempt": "FileNotFoundError: DistilBERT checkpoint not found: /home/hatch/workspace/phishing_xai_impl/results/distilbert/seed_42/best_distilbert.pt",
+      "status": "BLOCKED"
+    }
+  ],
+  "artefact_scan": {
+    "patterns": [
+      "*.pt",
+      "*.pkl",
+      "*.joblib",
+      "*.safetensors",
+      "*.bin"
+    ],
+    "found_outside_venv": []
+  }
+}
+wrote /home/hatch/workspace/phishing_xai_impl/results/reproducibility_phase1/probe_results.json

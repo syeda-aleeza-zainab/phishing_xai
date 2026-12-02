@@ -2,7 +2,9 @@
 
 import argparse
 import json
+import pickle
 import sys
+import zipfile
 from pathlib import Path
 from typing import Any, Dict, List
 
@@ -18,6 +20,7 @@ from phishing_xai.baselines import (
     explain_word_scores,
     load_scorer,
 )
+from phishing_xai.checkpoint import require_checkpoint
 from phishing_xai.data import load_data, truncate_text_to_model_window
 from phishing_xai.explain import (
     LimeExplainer,
@@ -38,7 +41,8 @@ logger = get_logger("run_ablation")
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Run Alpha Ablation Study for LITA")
-    parser.add_argument("--model_path", type=str, default="results/best_model.pt", help="Path to trained checkpoint (.pt). For --model distilbert: a saved DistilBERT artefact (best_distilbert.pt, best-validation seed) — a missing/wrong-kind checkpoint raises, never refits. For --model tfidf_lr/bilstm: a saved baseline artefact (best_<model>.pt) is loaded instead of fitting; a RoBERTa .pt means fit on the real train split")
+    parser.add_argument("--model_path", type=str, default="results/best_model.pt", help="Path to trained checkpoint (.pt). For --model roberta: a missing checkpoint raises FileNotFoundError (use --allow-pretrained-fallback to run on untrained roberta-base instead; results are then labelled NOT detection evidence). For --model distilbert: a saved DistilBERT artefact (best_distilbert.pt, best-validation seed) — a missing/wrong-kind checkpoint raises, never refits. For --model tfidf_lr/bilstm: a saved baseline artefact (best_<model>.pt) is loaded instead of fitting; a RoBERTa .pt means fit on the real train split")
+    parser.add_argument("--allow-pretrained-fallback", action="store_true", default=False, help="Allow running the RoBERTa path on untrained roberta-base when the checkpoint is missing (pipeline smoke test only; results are labelled NOT detection evidence)")
     parser.add_argument("--model", choices=["roberta", "distilbert", "tfidf_lr", "bilstm"], default="roberta",
                         help="Scorer model (default: roberta). distilbert loads a saved best_distilbert.pt and runs the alpha ablation over LITA (LIME + Transformers-Interpret/Captum) via explain_word_scores; tfidf_lr/bilstm fit on the real train split; no checkpoint needed.")
     parser.add_argument("--data_path", type=str, default="data/Phishing_Email.csv", help="Path to raw dataset")
@@ -53,19 +57,55 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
-def load_model_and_tokenizer(model_path_str: str, device: torch.device):
-    """Load model and tokenizer from checkpoint or fallback."""
+def load_model_and_tokenizer(model_path_str: str, device: torch.device, allow_untrained: bool = False):
+    """Load model and tokenizer from checkpoint.
+
+    Raises FileNotFoundError when the checkpoint is missing, before any
+    Hugging Face load, unless allow_untrained=True (explicit
+    --allow-pretrained-fallback), in which case the historical UNTRAINED
+    warning path is restored and results are NOT detection evidence.
+    A present-but-corrupt checkpoint raises RuntimeError.
+    """
     p = Path(model_path_str)
     model_name = "roberta-base"
+    if not allow_untrained:
+        # Fail fast before load_tokenizer_and_model() touches HF.
+        require_checkpoint(p)
     tokenizer, model = load_tokenizer_and_model(model_name=model_name, num_labels=2, device=device)
 
-    if p.exists() and p.is_file():
+    if p.is_file():
         logger.info(f"Loading model checkpoint from {p}")
-        checkpoint = torch.load(p, map_location=device)
+        try:
+            checkpoint = torch.load(p, map_location=device)
+        except (OSError, RuntimeError, EOFError, IndexError, ValueError,
+                pickle.UnpicklingError, zipfile.BadZipFile) as exc:
+            # The tuple is wider than (OSError, RuntimeError, EOFError):
+            # torch 2.15's weights-only unpickler raises IndexError on
+            # garbage bytes, and truncated zip saves raise BadZipFile.
+            # Every torch.load failure means the same thing here: the
+            # file exists but is not a loadable checkpoint.
+            raise RuntimeError(
+                f"Checkpoint {p} exists but could not be loaded: {exc}. "
+                "Re-download it from the private Kaggle dataset "
+                "syedaaleezazainab/phishing-xai-checkpoint v1; do NOT retrain."
+            ) from exc
         state_dict = checkpoint.get("model_state_dict", checkpoint)
         model.load_state_dict(state_dict)
+    elif allow_untrained:
+        # Loud warning: without the checkpoint this runs on UNTRAINED
+        # roberta-base, so any faithfulness numbers it produces are NOT
+        # detection evidence. Same convention as the --allow_untrained
+        # warnings in the multimodal scripts. Only reachable via the
+        # explicit --allow-pretrained-fallback opt-in.
+        logger.warning(
+            f"UNTRAINED MODEL - no checkpoint found at {p}: using pretrained "
+            f"{model_name} weights. Results are NOT detection evidence."
+        )
     else:
-        logger.info(f"Using pretrained {model_name} (checkpoint {p} not found).")
+        # Unreachable: require_checkpoint() above already raised for a
+        # missing path. Kept as a guard so a missing checkpoint can never
+        # silently fall through to untrained weights.
+        raise FileNotFoundError(f"Trained checkpoint not found: {p}")
 
     model.to(device)
     model.eval()
@@ -103,8 +143,9 @@ def run_ablation(args: argparse.Namespace) -> Dict[str, Any]:
 
     # 2. Setup model & explainers (RoBERTa path, unchanged)
     is_roberta = getattr(args, "model", "roberta") == "roberta"
+    allow_untrained = getattr(args, "allow_pretrained_fallback", False)
     if is_roberta:
-        model, tokenizer = load_model_and_tokenizer(args.model_path, device)
+        model, tokenizer = load_model_and_tokenizer(args.model_path, device, allow_untrained=allow_untrained)
         lime_explainer = LimeExplainer(model, tokenizer, device=device, max_length=args.max_length, seed=args.seed)
         ti_explainer = TransformerExplainer(model, tokenizer, device=device)
         scorer = None
@@ -119,6 +160,17 @@ def run_ablation(args: argparse.Namespace) -> Dict[str, Any]:
         scorer = load_scorer(args.model, checkpoint=args.model_path, seed=args.seed)
         model = tokenizer = None
         lime_explainer = ti_explainer = None
+
+    # True only when the RoBERTa path ran on untrained base weights via
+    # the explicit --allow-pretrained-fallback opt-in. The scorer path
+    # (tfidf_lr/bilstm fit on the real train split; distilbert raises on
+    # a missing checkpoint) never produces untrained RoBERTa numbers, so
+    # it is always False there.
+    untrained_fallback = bool(
+        is_roberta
+        and allow_untrained
+        and not Path(args.model_path).is_file()
+    )
 
     # 3. Resume support
     completed_ids = set()
@@ -183,6 +235,7 @@ def run_ablation(args: argparse.Namespace) -> Dict[str, Any]:
             "true_label": true_label,
             "pred_class": pred_class,
             "p_orig": p_orig,
+            "untrained_fallback": untrained_fallback,
             "evaluations": {},
         }
 
@@ -243,6 +296,7 @@ def run_ablation(args: argparse.Namespace) -> Dict[str, Any]:
             "variants": variants,
             "seed": args.seed,
             "model": getattr(args, "model", "roberta"),
+            "untrained_fallback": untrained_fallback,
         },
         "summary": summary,
     }

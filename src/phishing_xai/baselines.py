@@ -489,18 +489,60 @@ def measure_latency(
     sample = [str(t) for t in list(texts)[:n]]
     if not sample:
         raise ValueError("measure_latency: no texts supplied.")
+    use_cuda = torch.cuda.is_available()
     for text in sample[:warmup]:
         predict_proba_fn([text])
+    if use_cuda:
+        # Drain any queued CUDA work from warm-up before timing starts.
+        torch.cuda.synchronize()
     timings: List[float] = []
     for text in sample:
+        if use_cuda:
+            torch.cuda.synchronize()
         start = time.perf_counter()
         predict_proba_fn([text])
+        if use_cuda:
+            # Wait for the (async) GPU kernels to finish before stopping
+            # the clock; without this the recorded time is launch time,
+            # not inference time. Predict paths that end in .cpu().numpy()
+            # synchronise implicitly, but the timer must not depend on that.
+            torch.cuda.synchronize()
         timings.append((time.perf_counter() - start) * 1000.0)
     return {
         "latency_ms_per_email_median": float(np.median(timings)),
         "latency_ms_per_email_mean": float(np.mean(timings)),
         "n_timed": len(timings),
     }
+
+
+def baseline_device_type(model: "BaselineModel") -> str:
+    """Device type a baseline actually runs on: ``"cpu"`` or ``"cuda"``.
+
+    sklearn baselines have no torch module and always run on CPU. For
+    torch / transformer wrappers this reads the device of the fitted
+    module's parameters — the device inference really runs on, not a
+    label written next to the timing.
+    """
+    torch_model = model.extra.get("_model")
+    if torch_model is None:
+        return "cpu"
+    return next(torch_model.parameters()).device.type
+
+
+def assert_baseline_on_cpu(model: "BaselineModel") -> None:
+    """Fail loudly unless the baseline's torch module (if any) is on CPU.
+
+    sklearn baselines have no torch module, so this is a no-op for them.
+    Call before any timing labelled "CPU": a hardcoded device label must
+    never stand in for a verified device (see the CPU-latency bug:
+    "CPU" timings recorded while the model was still on CUDA).
+    """
+    actual = baseline_device_type(model)
+    assert actual == "cpu", (
+        f"Expected baseline {model.name!r} on CPU for CPU latency timing, "
+        f"but its torch module is on {actual!r}. Move it with "
+        f"model.set_device(torch.device('cpu')) first."
+    )
 
 
 def peak_memory_mb() -> Dict[str, Any]:
@@ -1939,7 +1981,16 @@ def evaluate_baseline(
     }
     if measure_latency_flag:
         try:
+            # The stored key is "CPU" latency, so the timing must actually
+            # run on CPU: torch baselines train on CUDA when available, and
+            # timing them there while labelling the result "cpu" was the
+            # CPU-latency bug. set_device is a no-op for sklearn models
+            # (CPU-only already); the assertion fails loudly rather than
+            # ever recording a mislabelled time again.
+            model.set_device(torch.device("cpu"))
+            assert_baseline_on_cpu(model)
             result["latency_cpu_ms"] = measure_latency(model.predict_proba, texts, n=latency_n)
+            result["latency_cpu_ms"]["device"] = baseline_device_type(model)
         except Exception as exc:
             logger.warning(f"Latency measurement failed for {model.name}: {exc}")
             result["latency_cpu_ms"] = {"latency_ms_per_email_median": None, "n_timed": 0}

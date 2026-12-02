@@ -1,0 +1,24 @@
+2026-12-02 19:08:28 | INFO    | phishing_xai.data | Loading dataset from: /home/hatch/workspace/phishing_xai_impl/data/Phishing_Email.csv
+2026-12-02 19:08:28 | INFO    | phishing_xai.data | Dropping 16 rows with null values (from 18650 total).
+2026-12-02 19:08:35 | INFO    | phishing_xai.data | Dropping 3 rows that became empty after text cleaning.
+2026-12-02 19:08:35 | INFO    | phishing_xai.data | Loaded and cleaned 18631 emails (Safe: 11322, Phishing: 7309).
+2026-12-02 19:08:36 | WARNING | phishing_xai.data | Conflicting duplicates: identified 1 unique text(s) across 533 total rows with conflicting labels! Dropping ALL copies of these conflicting rows.
+2026-12-02 19:08:36 | INFO    | phishing_xai.data | Deduplication: removed 585 duplicate emails from remaining pool.
+2026-12-02 19:08:36 | INFO    | phishing_xai.data | Deduplication summary: removed 1118 rows total (18631 -> 17513). Retained unique emails: Safe=10977, Phishing=6536.
+2026-12-02 19:08:36 | INFO    | phishing_xai.data | Loading dataset from: /home/hatch/workspace/phishing_xai_impl/data/Phishing_Email.csv
+2026-12-02 19:08:37 | INFO    | phishing_xai.data | Dropping 16 rows with null values (from 18650 total).
+2026-12-02 19:08:48 | INFO    | phishing_xai.data | Dropping 3 rows that became empty after text cleaning.
+2026-12-02 19:08:48 | INFO    | phishing_xai.data | Loaded and cleaned 18631 emails (Safe: 11322, Phishing: 7309).
+2026-12-02 19:08:48 | WARNING | phishing_xai.data | Conflicting duplicates: identified 1 unique text(s) across 533 total rows with conflicting labels! Dropping ALL copies of these conflicting rows.
+2026-12-02 19:08:48 | INFO    | phishing_xai.data | Deduplication: removed 585 duplicate emails from remaining pool.
+2026-12-02 19:08:48 | INFO    | phishing_xai.data | Deduplication summary: removed 1118 rows total (18631 -> 17513). Retained unique emails: Safe=10977, Phishing=6536.
+2026-12-02 19:08:48 | INFO    | phishing_xai.baselines | Loaded identical splits: train=11215 val=2803 test=3495
+tfidf_svm_vs_roberta: obs +1.29 pts | exact CI [+0.44, +2.17] | indep CI [+0.49, +2.16] | excl0=True | McNemar p=0.253
+tfidf_lr_seed42_vs_roberta: obs +0.17 pts | exact CI [-0.73, +1.07] | indep CI [-0.72, +1.06] | excl0=False | McNemar p=0.0771
+distilbert_seed42_vs_roberta: obs +1.78 pts | exact CI [+0.96, +2.64] | indep CI [+0.97, +2.66] | excl0=True | McNemar p=0.07544
+bilstm_vs_roberta: obs +0.12 pts | exact CI [-0.88, +1.13] | indep CI [-0.89, +1.16] | excl0=False | McNemar p=0.0001809
+cnn_vs_roberta: obs +0.42 pts | exact CI [-0.52, +1.35] | indep CI [-0.52, +1.36] | excl0=False | McNemar p=0.0005561
+tfidf_svm_vs_bilstm: obs +1.17 pts | exact CI [+0.30, +2.06] | indep CI [+0.28, +2.06] | excl0=True | McNemar p=9.643e-08
+tfidf_lr_seed1_vs_roberta: obs +0.12 pts | exact CI [-0.82, +1.05] | indep CI [-0.81, +1.05] | excl0=False | McNemar p=0.3491
+distilbert_seed42_vs_tfidf_svm_seed42: obs +0.49 pts | exact CI [-0.19, +1.18] | indep CI [-0.19, +1.18] | excl0=False | McNemar p=0.003442
+wrote /home/hatch/workspace/phishing_xai_impl/results/reproducibility_phase1/statistical_verification.json

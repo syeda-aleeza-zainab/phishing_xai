@@ -1,0 +1,9 @@
+model,method,median_s_per_email,mean_s_per_email,std_s_per_email,n_emails,lime_samples,lime_passes_per_email,second_method,source_file,status
+roberta,lita,30.8671,36.6487,22.846,10,1000,2,Transformers-Interpret,results/rerun_latency/latency_explain_time.json,verified_prior
+roberta,lita,34.036,38.5307,23.8074,10,1000,2,Transformers-Interpret,results/distilbert/latency/latency_explain_time.json,verified_prior (second session)
+distilbert,lita,15.693,14.3206,5.1952,10,1000,2,Transformers-Interpret,results/distilbert/latency/latency_explain_time.json,verified_prior
+bilstm,lita_ig,1.8724,1.7125,0.4875,10,1000,1,Captum integrated gradients (n_steps=50),results/rerun_latency/latency_explain_time.json,verified_prior
+bilstm,lita_ig,1.6607,1.5426,0.4563,10,1000,1,Captum integrated gradients (n_steps=50),results/distilbert/latency/latency_explain_time.json,verified_prior (second session)
+tfidf_lr,lime_coefficients,,,,,,,,,not measured
+tfidf_svm,n/a,,,,,,,,,not measured
+cnn,n/a,,,,,,,,,not measured

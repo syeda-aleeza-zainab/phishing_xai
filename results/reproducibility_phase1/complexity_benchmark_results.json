@@ -1,0 +1,636 @@
+{
+  "stage": "D computational complexity benchmark",
+  "phase": "Phase 1 (Reproducibility and Computational Complexity Audit)",
+  "repo_branch": "feature/multimodal-baselines",
+  "repo_head": "6a23709",
+  "generated_on": "2026-12-03",
+  "this_machine": {
+    "python": "3.12.3",
+    "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+    "cpu_count": 4,
+    "torch": "2.15.0+cpu",
+    "cuda_available": false,
+    "nvidia_smi": null,
+    "mem_total": "MemTotal:        8124612 kB"
+  },
+  "probe": {
+    "probe": "stage_d_artefact_probe",
+    "environment": {
+      "python": "3.12.3",
+      "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+      "cpu_count": 4,
+      "torch": "2.15.0+cpu",
+      "cuda_available": false,
+      "nvidia_smi": null,
+      "mem_total": "MemTotal:        8124612 kB"
+    },
+    "checks": [
+      {
+        "model": "roberta",
+        "path": "results/best_model.pt",
+        "loader": "load_trained_roberta",
+        "exists": false,
+        "load_attempt": "not attempted (file absent)",
+        "status": "BLOCKED: checkpoint/artefact file does not exist in repo"
+      },
+      {
+        "model": "bilstm",
+        "path": "results/bilstm/best_bilstm.pt",
+        "loader": "load_baseline_model",
+        "exists": false,
+        "load_attempt": "not attempted (file absent)",
+        "status": "BLOCKED: checkpoint/artefact file does not exist in repo"
+      },
+      {
+        "model": "cnn",
+        "path": "results/cnn/best_cnn.pt",
+        "loader": "load_baseline_model",
+        "exists": false,
+        "load_attempt": "not attempted (file absent)",
+        "status": "BLOCKED: checkpoint/artefact file does not exist in repo"
+      },
+      {
+        "model": "distilbert",
+        "path": "results/distilbert/seed_42/best_distilbert.pt",
+        "loader": "load_distilbert_model",
+        "exists": false,
+        "load_attempt": "not attempted (file absent)",
+        "status": "BLOCKED: checkpoint/artefact file does not exist in repo"
+      },
+      {
+        "model": "tfidf_lr",
+        "path": "results/baselines/best_tfidf_lr.pt",
+        "loader": "load_baseline_model",
+        "exists": false,
+        "load_attempt": "not attempted (file absent)",
+        "status": "BLOCKED: checkpoint/artefact file does not exist in repo"
+      },
+      {
+        "model": "tfidf_svm",
+        "path": "results/baselines/best_tfidf_svm.pt",
+        "loader": "load_baseline_model",
+        "exists": false,
+        "load_attempt": "not attempted (file absent)",
+        "status": "BLOCKED: checkpoint/artefact file does not exist in repo"
+      },
+      {
+        "model": "roberta",
+        "load_attempt": "FileNotFoundError: Trained checkpoint not found locally: /home/hatch/workspace/phishing_xai_impl/results/best_model.pt (Hard rule: do NOT retrain. Provide an existing checkpoint or pass --allow_pretrained_fallback.)",
+        "status": "BLOCKED"
+      },
+      {
+        "model": "bilstm",
+        "load_attempt": "FileNotFoundError: Baseline artefact not found: /home/hatch/workspace/phishing_xai_impl/results/bilstm/best_bilstm.pt",
+        "status": "BLOCKED"
+      },
+      {
+        "model": "distilbert",
+        "load_attempt": "FileNotFoundError: DistilBERT checkpoint not found: /home/hatch/workspace/phishing_xai_impl/results/distilbert/seed_42/best_distilbert.pt",
+        "status": "BLOCKED"
+      }
+    ],
+    "artefact_scan": {
+      "patterns": [
+        "*.pt",
+        "*.pkl",
+        "*.joblib",
+        "*.safetensors",
+        "*.bin"
+      ],
+      "found_outside_venv": []
+    }
+  },
+  "protocol": {
+    "input_examples": "First 200 test emails of the canonical split (n_test=3495), batch size 1; explanation timing on the same 10 Stage C test emails (email_1/17/18/25/27/29/30/37/42/44)",
+    "latency_function": "baselines.measure_latency: warmup 5 untimed calls, then median of 200 single-email predict_proba calls; torch.cuda.synchronize() before timing starts and around every timed call when CUDA is present (current HEAD code, baselines.py:478-517)",
+    "device_rule": "CPU and GPU measured separately on the same model with an explicit set_device() switch and a device assertion; the device label is recorded per entry from the device the model parameters actually sit on (baselines.baseline_device_type), never from a hardcoded label",
+    "explanation_function": "baselines.explain_word_scores timed once per email (time.perf_counter), lime_samples=1000, seed 42",
+    "hardware_prior_runs": "Kaggle notebook, Tesla T4 GPU (recorded in both latency JSONs as gpu=Tesla T4); CPU model of the Kaggle host was never recorded in any latency artefact",
+    "hardware_this_machine": "CPU-only VM, 4 vCPUs, 8 GB RAM, torch 2.15.0+cpu, no CUDA, no nvidia-smi",
+    "throughput_note": "Throughput values in this record are DERIVED as 1000/median_ms at batch size 1; no batched throughput was ever measured",
+    "p90_p95_note": "P90/P95 were never recorded in any prior run (only median/mean/n_timed); they are NOT available and are not estimated here",
+    "batch_sizes_note": "All prior latency measurements are batch size 1 only; no other batch size was ever measured"
+  },
+  "models": {
+    "roberta": {
+      "full_name": "RoBERTa-base fine-tuned (roberta-base, 12 layers, hidden 768, vocab 50265, max_length 256)",
+      "params_recorded": {
+        "status": "verified_prior",
+        "value": 124647170,
+        "source": "results/baselines/baseline_results.json (original 3-seed ladder)",
+        "note": "counted on the fitted model on Kaggle (transformers 5.20.2, torch 2.11.0+cu130)"
+      },
+      "params_local_rebuild": {
+        "status": "measured_here",
+        "value": 124646402,
+        "source": "config-only instantiation on this machine (transformers 5.23.0, torch 2.15.0+cpu, no weights)",
+        "note": "768 fewer than the recorded count (0.0006%); cause not established from repo artefacts - checkpoint absent. Recorded value is canonical."
+      },
+      "trainable_params": {
+        "status": "measured_here",
+        "value": 124646402,
+        "source": "same config-only rebuild; all parameters trainable (no frozen layers)"
+      },
+      "checkpoint_size_mb_recorded": {
+        "status": "verified_prior",
+        "value": 475.5714359283447,
+        "source": "results/baselines/baseline_results.json (original 3-seed ladder)",
+        "note": "on-disk .pt size recorded on Kaggle"
+      },
+      "checkpoint_size_mb_fp32_weights": {
+        "status": "measured_here",
+        "value": 475.48828887939453,
+        "source": "params x 4 bytes from the local config-only rebuild; 0.083 MB below the recorded on-disk size (torch.save container overhead)"
+      },
+      "checkpoint_exists_locally": {
+        "status": "blocked",
+        "value": false,
+        "source": "probe_results.json",
+        "note": "results/best_model.pt absent; zero .pt files anywhere in the repo outside .venv; checkpoint lives only as private Kaggle dataset v1 (syedaaleezazainab/phishing-xai-checkpoint)"
+      },
+      "latency_gpu_ms_median": {
+        "status": "verified_prior",
+        "value": 15.495662500001117,
+        "source": "results/rerun_latency/latency_explain_time.json (2026-11-19, Tesla T4, median of 200, batch 1)"
+      },
+      "latency_cpu_ms_median": {
+        "status": "verified_prior",
+        "value": 242.49847450002449,
+        "source": "results/rerun_latency/latency_explain_time.json (2026-11-19, Tesla T4, median of 200, batch 1)"
+      },
+      "latency_second_session": {
+        "gpu_ms_median": 17.83351350002249,
+        "cpu_ms_median": 234.5846454999787,
+        "source": "results/distilbert/latency/latency_explain_time.json (2026-11-20, Tesla T4, median of 200, batch 1)",
+        "status": "verified_prior",
+        "note": "Second, independent measurement of the same checkpoint (20 Nov kernel). Both sessions are valid; the rerun values are the canonical ones used by the system-complexity report and the paper. See double-value explanation in the report."
+      },
+      "throughput_derived_per_s": {
+        "gpu": 64.5,
+        "cpu": 4.12
+      },
+      "peak_memory": {
+        "status": "blocked",
+        "note": "No peak-memory record exists for RoBERTa in any repo JSON (system_complexity_report S4 peak is null)"
+      },
+      "training_time": {
+        "status": "blocked",
+        "note": "Training time was never recorded: results/metrics.json has no train_seconds and results/summary.json says final_training_and_test NOT RUN YET. Config known (batch 8, lr 1e-5, 3 epochs, max_length 256, AMP on, 14,078 balanced train rows) but no timing exists to report."
+      },
+      "explanation_lita_s_per_email_median": {
+        "status": "verified_prior",
+        "value": 30.86714004499993,
+        "source": "results/rerun_latency/latency_explain_time.json (2026-11-19, Tesla T4, median of 200, batch 1)",
+        "note": "n=10 emails, lime_samples=1000, LIME (2 passes, see report) + Transformers-Interpret; second session median 34.0360 s (results/distilbert/latency/latency_explain_time.json (2026-11-20, Tesla T4, median of 200, batch 1))"
+      }
+    },
+    "distilbert": {
+      "full_name": "DistilBERT-base-uncased fine-tuned (6 layers, hidden 768, vocab 30522, max_length 256)",
+      "params_recorded": {
+        "status": "verified_prior",
+        "value": 66955010,
+        "source": "results/system_complexity_report.json (S3) + results/distilbert/summary.json"
+      },
+      "params_local_rebuild": {
+        "status": "measured_here",
+        "value": 66955010,
+        "source": "config-only instantiation on this machine; EXACT match with the recorded count"
+      },
+      "trainable_params": {
+        "status": "measured_here",
+        "value": 66955010,
+        "source": "same rebuild; all parameters trainable"
+      },
+      "checkpoint_size_mb_recorded": {
+        "status": "verified_prior",
+        "value": 255.44833278656006,
+        "source": "results/system_complexity_report.json (S3)"
+      },
+      "checkpoint_size_mb_fp32_weights": {
+        "status": "measured_here",
+        "value": 255.41309356689453,
+        "source": "params x 4 bytes from the local rebuild"
+      },
+      "checkpoint_exists_locally": {
+        "status": "blocked",
+        "value": false,
+        "source": "probe_results.json",
+        "note": "results/distilbert/seed_42/best_distilbert.pt absent; checkpoint lives only as private Kaggle dataset v2 (syedaaleezazainab/phishing-xai-distilbert-checkpoint)"
+      },
+      "latency_gpu_ms_median": {
+        "status": "verified_prior",
+        "value": 9.073759999978392,
+        "source": "results/distilbert/latency/latency_explain_time.json (2026-11-20, Tesla T4, median of 200, batch 1)"
+      },
+      "latency_cpu_ms_median": {
+        "status": "verified_prior",
+        "value": 118.61517900001672,
+        "source": "results/distilbert/latency/latency_explain_time.json (2026-11-20, Tesla T4, median of 200, batch 1)"
+      },
+      "latency_gpu_3seed_mean_from_driver": {
+        "value": 9.567535666690219,
+        "source": "results/distilbert/seed_{42,1,7}/metrics.json (per-seed GPU medians 9.5473/9.5368/9.6185)",
+        "status": "verified_prior",
+        "note": "Training-driver GPU timing (3-seed mean). The dedicated latency-kernel value 9.0738 (seed 42) is canonical; the driver value is a second valid GPU measurement, not a contradiction."
+      },
+      "throughput_derived_per_s": {
+        "gpu": 110.2,
+        "cpu": 8.43
+      },
+      "peak_memory_cpu_rss_mb_max3seeds": {
+        "status": "verified_prior",
+        "value": 5586.140625,
+        "source": "results/distilbert/seed_{42,1,7}/metrics.json (per-seed 3090.13 / 5524.74 / 5586.14)"
+      },
+      "peak_memory_cuda_mb_max3seeds": {
+        "status": "verified_prior",
+        "value": 1725.16015625,
+        "source": "same (per-seed 1719.91 / 1725.16 / 1725.16)"
+      },
+      "training_time_s_per_seed": {
+        "status": "verified_prior",
+        "value": {
+          "42": 388.270802372,
+          "1": 388.63270449699996,
+          "7": 389.11120235399994
+        },
+        "source": "results/distilbert/seed_{42,1,7}/metrics.json",
+        "note": "mean 388.67 s; 3 epochs each, ~129.6 s/epoch; batch 16, lr 2e-5, max_length 256, weight_decay 0.01, patience 3, AMP on (use_amp=True); best_epoch 3/1/3; Tesla T4"
+      },
+      "explanation_lita_s_per_email_median": {
+        "status": "verified_prior",
+        "value": 15.692972198499888,
+        "source": "results/distilbert/latency/latency_explain_time.json (2026-11-20, Tesla T4, median of 200, batch 1)",
+        "note": "n=10 emails, lime_samples=1000, LIME (2 passes) + Transformers-Interpret"
+      }
+    },
+    "bilstm": {
+      "full_name": "BiLSTM, tuned (vocab 30000, emb_dim 200, hidden 64, 2 layers, dropout 0.5, max_len 128)",
+      "params_recorded": {
+        "status": "verified_prior",
+        "value": 6236034,
+        "source": "results/baselines/baseline_results.json (original 3-seed ladder)"
+      },
+      "params_local_rebuild": {
+        "status": "measured_here",
+        "value": 6236034,
+        "source": "BiLSTMClassifier(vocab_size=30000, emb_dim=200, hidden=64, layers=2) instantiated on this machine; EXACT match with the recorded count"
+      },
+      "trainable_params": {
+        "status": "measured_here",
+        "value": 6236034,
+        "source": "same rebuild; all parameters trainable (embedding padding row is still a trainable parameter)"
+      },
+      "checkpoint_size_mb_recorded": {
+        "status": "verified_prior",
+        "value": 23.78858184814453,
+        "source": "results/baselines/baseline_results.json (original 3-seed ladder)",
+        "note": "params x 4 bytes as computed by build_torch_baseline"
+      },
+      "checkpoint_exists_locally": {
+        "status": "blocked",
+        "value": false,
+        "source": "probe_results.json",
+        "note": "results/bilstm/best_bilstm.pt absent; no saved baseline artefact exists anywhere in the repo"
+      },
+      "latency_gpu_ms_median": {
+        "status": "verified_prior",
+        "value": 8.373501999926702,
+        "source": "results/rerun_latency/latency_explain_time.json (2026-11-19, Tesla T4, median of 200, batch 1)"
+      },
+      "latency_cpu_ms_median": {
+        "status": "verified_prior",
+        "value": 19.897559000014553,
+        "source": "results/rerun_latency/latency_explain_time.json (2026-11-19, Tesla T4, median of 200, batch 1)"
+      },
+      "latency_second_session": {
+        "gpu_ms_median": 8.218511000052331,
+        "cpu_ms_median": 18.183085499970275,
+        "source": "results/distilbert/latency/latency_explain_time.json (2026-11-20, Tesla T4, median of 200, batch 1)",
+        "status": "verified_prior",
+        "note": "Second, independent measurement of the same checkpoint (20 Nov kernel). Both sessions are valid; the rerun values are canonical. See double-value explanation in the report."
+      },
+      "throughput_derived_per_s": {
+        "gpu": 119.4,
+        "cpu": 50.3
+      },
+      "peak_memory_cpu_rss_mb_max3seeds": {
+        "status": "verified_prior",
+        "value": 2554.13671875,
+        "source": "results/baselines/baseline_results.json (original 3-seed ladder) (per-seed 2389.48 / 2495.87 / 2554.14)"
+      },
+      "peak_memory_cuda_mb": {
+        "status": "verified_prior",
+        "value": 166.51611328125,
+        "source": "results/baselines/baseline_results.json (original 3-seed ladder)",
+        "note": "Identical value in all 3 seeds (166.51611328125) - recorded as-is; cannot be re-derived without rerunning. Flagged as suspicious in the report."
+      },
+      "training_time_s_per_seed": {
+        "status": "verified_prior",
+        "value": [
+          159.378029428,
+          157.09866249499999,
+          90.9217188529999
+        ],
+        "source": "results/baselines/baseline_results.json (original 3-seed ladder)",
+        "note": "mean 135.80 s, std 38.88; epochs_run [7, 7, 4] (early stopping, patience 3); batch 16, lr 0.002, max_len 128, Tesla T4"
+      },
+      "explanation_lita_ig_s_per_email_median": {
+        "status": "verified_prior",
+        "value": 1.8724162105000346,
+        "source": "results/rerun_latency/latency_explain_time.json (2026-11-19, Tesla T4, median of 200, batch 1)",
+        "note": "n=10 emails, lime_samples=1000, LIME (1 pass) + Captum integrated gradients (n_steps=50); second session median 1.6607 s (results/distilbert/latency/latency_explain_time.json (2026-11-20, Tesla T4, median of 200, batch 1))"
+      }
+    },
+    "cnn": {
+      "full_name": "1D-CNN (vocab 30000, emb_dim 200, 128 filters, kernels 3/4/5, max_len 256)",
+      "params_recorded": {
+        "status": "verified_prior",
+        "value": 6308354,
+        "source": "results/baselines/baseline_results.json (original 3-seed ladder) and results/robustness_rerun/baseline_results.json (2026-11-19, seed-42 refit, n_timed=200) (identical)"
+      },
+      "params_local_rebuild": {
+        "status": "measured_here",
+        "value": 6308354,
+        "source": "CNNClassifier(vocab_size=30000, emb_dim=200, num_filters=128, kernel_sizes=(3,4,5)) instantiated on this machine; EXACT match with the recorded count"
+      },
+      "trainable_params": {
+        "status": "measured_here",
+        "value": 6308354,
+        "source": "same rebuild; all parameters trainable"
+      },
+      "checkpoint_size_mb_recorded": {
+        "status": "verified_prior",
+        "value": 24.06446075439453,
+        "source": "results/baselines/baseline_results.json (original 3-seed ladder)",
+        "note": "params x 4 bytes as computed by build_torch_baseline"
+      },
+      "checkpoint_exists_locally": {
+        "status": "blocked",
+        "value": false,
+        "source": "probe_results.json",
+        "note": "No CNN artefact was ever saved (run_baselines saves best-seed artefacts only for models in the ladder run; the CNN entry has no artefact path on disk)"
+      },
+      "latency_cpu_ms_median": {
+        "status": "withdrawn",
+        "value": 1.64777400004823,
+        "source": "results/robustness_rerun/baseline_results.json (2026-11-19, seed-42 refit, n_timed=200)",
+        "note": "WITHDRAWN: timed with the model still on CUDA - a second GPU measurement mislabelled CPU. Proven in results/paper_audit/cnn_latency_provenance_audit.md. No valid CNN CPU latency was ever measured."
+      },
+      "latency_gpu_ms_median": {
+        "status": "unverified",
+        "value": 1.3329799999155512,
+        "source": "results/robustness_rerun/baseline_results.json (2026-11-19, seed-42 refit, n_timed=200)",
+        "note": "UNVERIFIED: did run on GPU, but the executed measure_latency had no torch.cuda.synchronize(); must not be published as a verified GPU latency. No corrected value is offered."
+      },
+      "latency_ladder_cpu_ms_median": {
+        "status": "withdrawn",
+        "value": 1.4207670001269435,
+        "source": "results/baselines/baseline_results.json (original 3-seed ladder)",
+        "note": "WITHDRAWN: same defect as the robustness value - ladder code also timed 'CPU' without switching off CUDA."
+      },
+      "throughput_derived_per_s": {
+        "status": "blocked",
+        "note": "No valid latency exists, so no throughput can be derived."
+      },
+      "peak_memory_cpu_rss_mb": {
+        "status": "verified_prior",
+        "value": 4087.67578125,
+        "source": "results/robustness_rerun/baseline_results.json (2026-11-19, seed-42 refit, n_timed=200) (robustness kernel, seed 42; ladder run recorded 2289.97)"
+      },
+      "peak_memory_cuda_mb": {
+        "status": "verified_prior",
+        "value": 213.4580078125,
+        "source": "results/robustness_rerun/baseline_results.json (2026-11-19, seed-42 refit, n_timed=200) (identical value in the ladder run too - recorded as-is; cannot be re-derived without rerunning)"
+      },
+      "training_time_s": {
+        "ladder_seed42": 31.8983612789998,
+        "robustness_seed42": 36.04563733000009,
+        "source": "results/baselines/baseline_results.json (original 3-seed ladder) and results/robustness_rerun/baseline_results.json (2026-11-19, seed-42 refit, n_timed=200)",
+        "status": "verified_prior",
+        "note": "Same config, 8 epochs each; two kernels differ by 4.15 s (13%). Per-epoch: 3.99 s (ladder) vs 4.51 s (robustness). Inner train_info timer differs again (30.05 s / 33.96 s). Run-to-run variation on shared Kaggle hardware; do not compare against other models' training times as if hardware were identical."
+      },
+      "explanation_time": {
+        "status": "blocked",
+        "note": "Explanation time was never measured for the CNN (run_latency_explain_time.py covers RoBERTa LITA, BiLSTM LITA-IG and DistilBERT LITA only)."
+      }
+    },
+    "tfidf_lr": {
+      "full_name": "TF-IDF (word 1-2 grams) + LogisticRegression (C=10)",
+      "params_recorded_ladder": {
+        "status": "verified_prior",
+        "value": 40001,
+        "source": "results/baselines/baseline_results.json (original 3-seed ladder)",
+        "note": "vocab 20,000 (max_features=20000) + coef 20,000 + intercept 1, counted by baselines._sklearn_n_params"
+      },
+      "params_recorded_robustness_refit": {
+        "status": "verified_prior",
+        "value": 955571,
+        "source": "results/robustness_rerun/baseline_results.json (2026-11-19, seed-42 refit, n_timed=200)",
+        "note": "Same C/ngram config but max_features=None: vocab 477,785 + coef 477,785 + intercept 1. The two runs fitted DIFFERENT vectorizers, so the counts differ legitimately."
+      },
+      "fitted_size_mb": {
+        "ladder": 0.8869504928588867,
+        "robustness_refit": 16.238176345825195,
+        "source": "results/baselines/baseline_results.json (original 3-seed ladder) and results/robustness_rerun/baseline_results.json (2026-11-19, seed-42 refit, n_timed=200)",
+        "status": "verified_prior",
+        "note": "object_size_mb of the fitted pipeline (deep size incl. vocabulary dict and sparse coef). Size follows vocabulary size, not a neural-network weight count."
+      },
+      "feature_dimensionality": {
+        "ladder_vocab": 20000,
+        "robustness_refit_vocab": 477785,
+        "status": "verified_prior",
+        "note": "Derived from n_params via the _sklearn_n_params counting rule (see report)."
+      },
+      "checkpoint_exists_locally": {
+        "status": "blocked",
+        "value": false,
+        "source": "probe_results.json",
+        "note": "No saved fitted TF-IDF pipeline exists in the repo (no .pkl/.pt artefact); refitting would be model training, which is prohibited in this stage."
+      },
+      "latency_cpu_ms_median": {
+        "status": "verified_prior",
+        "value": 1.0892905000048358,
+        "source": "results/robustness_rerun/baseline_results.json (2026-11-19, seed-42 refit, n_timed=200)",
+        "note": "sklearn runs on CPU only, so the CPU label is valid despite sharing the (buggy-for-torch) robustness kernel. Ladder 3-seed medians 1.0597/0.9864/1.2063 ms (mean 1.0841) agree."
+      },
+      "latency_gpu_ms_median": {
+        "status": "blocked",
+        "note": "TF-IDF+LR has no GPU implementation; GPU latency is not applicable, not merely unmeasured."
+      },
+      "throughput_derived_per_s": {
+        "cpu": 918.0
+      },
+      "peak_memory_cpu_rss_mb": {
+        "status": "verified_prior",
+        "value": 2276.2109375,
+        "source": "results/baselines/baseline_results.json (original 3-seed ladder) (max of 3 seeds; robustness seed-42 run recorded 2214.89)"
+      },
+      "peak_memory_cuda_mb": {
+        "status": "verified_prior",
+        "value": 0.0,
+        "source": "results/baselines/baseline_results.json (original 3-seed ladder)"
+      },
+      "training_time_s_per_seed": {
+        "status": "verified_prior",
+        "value": [
+          11.402444844999991,
+          3.41878555600033,
+          10.248691105000034
+        ],
+        "source": "results/baselines/baseline_results.json (original 3-seed ladder)",
+        "note": "mean 8.36 s, std 4.32 (11.40 / 3.42 / 10.25 - high seed variance, recorded as-is); robustness refit (max_features=None) 10.20 s. CPU fit on the Kaggle notebook host CPU (model not recorded)."
+      },
+      "explanation_time": {
+        "status": "blocked",
+        "note": "Explanation time was never measured for TF-IDF+LR (the latency script does not time it; system_complexity_report S1 explanation_time is null)."
+      }
+    },
+    "tfidf_svm": {
+      "full_name": "TF-IDF (char_wb 3-6 grams, min_df=2) + LinearSVC (C=5), sigmoid-calibrated (CalibratedClassifierCV, 3-fold on train only)",
+      "params_recorded": {
+        "status": "verified_prior",
+        "value": 3972261,
+        "source": "results/baselines/baseline_results.json (original 3-seed ladder) and results/robustness_rerun/baseline_results.json (2026-11-19, seed-42 refit, n_timed=200) (identical; same config in both runs)"
+      },
+      "params_counting_rule": "3 calibrated copies x (vocab 662,043 + coef 662,043 + intercept 1) = 3,972,261. The count includes the vocabulary AND three copies of the coefficient vector (one per calibration fold). It is not comparable to a neural-network parameter count.",
+      "fitted_size_mb": {
+        "status": "verified_prior",
+        "value": 54.806246757507324,
+        "source": "results/baselines/baseline_results.json (original 3-seed ladder)",
+        "note": "object_size_mb of the fitted calibrated classifier (deep size incl. 662k-entry vocabulary dict and 3 sparse coef vectors)"
+      },
+      "feature_dimensionality": {
+        "vocab": 662043,
+        "status": "verified_prior",
+        "note": "Derived from n_params via the counting rule above."
+      },
+      "checkpoint_exists_locally": {
+        "status": "blocked",
+        "value": false,
+        "source": "probe_results.json",
+        "note": "No saved fitted TF-IDF pipeline exists in the repo; refitting would be model training, prohibited in this stage."
+      },
+      "latency_cpu_ms_median": {
+        "status": "verified_prior",
+        "value": 8.469151000099373,
+        "source": "results/robustness_rerun/baseline_results.json (2026-11-19, seed-42 refit, n_timed=200)",
+        "note": "sklearn runs on CPU only, so the CPU label is valid. Ladder 3-seed medians 8.0335/8.8326/7.4679 ms (mean 8.1113)."
+      },
+      "latency_gpu_ms_median": {
+        "status": "blocked",
+        "note": "TF-IDF+SVC has no GPU implementation; GPU latency is not applicable."
+      },
+      "throughput_derived_per_s": {
+        "cpu": 118.1
+      },
+      "peak_memory_cpu_rss_mb": {
+        "status": "verified_prior",
+        "value": 4652.72265625,
+        "source": "results/baselines/baseline_results.json (original 3-seed ladder) (max of 3 seeds; robustness seed-42 run recorded 3963.57)"
+      },
+      "peak_memory_cuda_mb": {
+        "status": "verified_prior",
+        "value": 0.0,
+        "source": "results/baselines/baseline_results.json (original 3-seed ladder)"
+      },
+      "training_time_s_per_seed": {
+        "status": "verified_prior",
+        "value": [
+          116.00181598899985,
+          124.97503019600026,
+          87.34887350700001
+        ],
+        "source": "results/baselines/baseline_results.json (original 3-seed ladder)",
+        "note": "mean 109.44 s, std 19.65 (116.00 / 124.98 / 87.35); robustness refit 115.24 s. Includes 3-fold sigmoid calibration. CPU fit on the Kaggle notebook host CPU (model not recorded)."
+      },
+      "explanation_time": {
+        "status": "blocked",
+        "note": "Explanation time was never measured for TF-IDF+SVC."
+      }
+    }
+  },
+  "validity_verdicts": {
+    "valid_latencies": [
+      "RoBERTa GPU 15.50 / CPU 242.50 ms (rerun_latency; second session 17.83 / 234.58 also valid)",
+      "BiLSTM GPU 8.37 / CPU 19.90 ms (rerun_latency; second session 8.22 / 18.18 also valid)",
+      "DistilBERT GPU 9.07 / CPU 118.62 ms (distilbert/latency)",
+      "TF-IDF+LR CPU 1.09 ms, TF-IDF+SVC CPU 8.47 ms (robustness_rerun; sklearn is CPU-only so labels hold)"
+    ],
+    "withdrawn": [
+      "CNN CPU 1.65 ms (robustness) and 1.42 ms (ladder): timed on CUDA, mislabelled CPU",
+      "BiLSTM CPU 8.31 ms (ladder 3-seed mean; per-seed 8.66/8.15/8.11): timed on CUDA, mislabelled CPU",
+      "DistilBERT CPU ~9.5 ms (training-driver per-seed files: 9.5886/9.5624/9.4896): timed on CUDA, mislabelled CPU"
+    ],
+    "unverified": [
+      "CNN GPU 1.33 ms (robustness): ran on GPU but without torch.cuda.synchronize(); also 1.23 ms in the ladder file (same defect class)",
+      "DistilBERT GPU 9.57 ms (3-seed training-driver mean): valid GPU measurement but from the training driver, not the dedicated latency kernel; the canonical GPU value is 9.07 ms"
+    ],
+    "not_measured": [
+      "P90/P95 latency for every model (only median/mean/n_timed were ever recorded)",
+      "Latency at any batch size other than 1",
+      "GPU latency for TF-IDF+LR / TF-IDF+SVC (not applicable - no GPU implementation)",
+      "Any CNN latency (no valid measurement exists)",
+      "Explanation time for TF-IDF+LR, TF-IDF+SVC, CNN",
+      "LIME-only and Transformers-Interpret-only times (only the combined LITA / LITA-IG times were timed)",
+      "End-to-end pipeline latency (preprocessing + classification + explanation as one timed call)",
+      "RoBERTa training time and peak memory (never recorded)",
+      "CPU model of the Kaggle host for every CPU measurement"
+    ]
+  },
+  "blockers": [
+    {
+      "what": "All transformer/RNN GPU latency re-measurement",
+      "blocker": "No CUDA device on this machine (torch.cuda.is_available() False, no nvidia-smi) and no checkpoint files locally"
+    },
+    {
+      "what": "All transformer/RNN CPU latency re-measurement",
+      "blocker": "No checkpoint files locally (results/best_model.pt, results/bilstm/best_bilstm.pt, results/distilbert/seed_42/best_distilbert.pt all absent; zero .pt files in the repo outside .venv)"
+    },
+    {
+      "what": "TF-IDF+LR / TF-IDF+SVC CPU latency re-measurement",
+      "blocker": "No saved fitted pipeline exists; refitting would be model training, prohibited in this stage"
+    },
+    {
+      "what": "CNN latency (any device)",
+      "blocker": "No CNN artefact was ever saved and every recorded CNN latency is withdrawn/unverified; needs a fresh GPU run of the fixed code"
+    },
+    {
+      "what": "RoBERTa training time / peak memory",
+      "blocker": "Never recorded in any repo artefact; cannot be recovered without retraining"
+    },
+    {
+      "what": "P90/P95, batch-size > 1, end-to-end pipeline latency",
+      "blocker": "Never measured in any prior run; needs a GPU machine with the checkpoints"
+    },
+    {
+      "what": "FLOP counts",
+      "blocker": "No FLOP measurement was ever run and no reliable FLOP value can be computed from the available artefacts for the full pipelines (tokenizer + model + explanation); see FLOP limitations section in the report - no values are invented"
+    }
+  ],
+  "double_value_explanations": {
+    "roberta_gpu_15.50_vs_17.83": "Two independent kernels measured the same checkpoint with the same protocol (measure_latency, median of 200, batch 1, warmup 5, Tesla T4): rerun_latency (19 Nov 2026, 18:33) gave 15.50 ms, distilbert/latency (20 Nov 2026, 11:12) gave 17.83 ms. Both are valid; the 15% gap is run-to-run variation on shared Kaggle hardware (different T4 instances, clock states, co-tenancy). The 15.50 value is canonical because the system-complexity report and the paper use it.",
+    "roberta_cpu_242.50_vs_234.58": "Same two sessions, CPU side: 242.50 ms vs 234.58 ms (3% apart). Same explanation; 242.50 is canonical.",
+    "bilstm_cpu_19.90_vs_18.18": "Same two sessions: 19.90 ms (19 Nov) vs 18.18 ms (20 Nov), 9% apart. Both valid; 19.90 is canonical (system report + paper). NOTE: neither is the withdrawn 8.31 ms ladder figure, which was a GPU measurement mislabelled CPU.",
+    "bilstm_gpu_8.37_vs_8.22": "Same two sessions: 8.37 ms vs 8.22 ms (2% apart). Both valid; 8.37 is canonical.",
+    "distilbert_gpu_9.07_vs_9.57": "9.07 ms is the dedicated latency-kernel measurement (seed-42 checkpoint, distilbert/latency, device switched properly). 9.57 ms is the mean of the three per-seed GPU medians recorded by the training driver (9.5473/9.5368/9.6185). Both are GPU measurements of the same model; the 5% gap is run-to-run plus per-seed variation. 9.07 is canonical.",
+    "distilbert_cpu_118.62_vs_9.55": "NOT a double value: 118.62 ms is the true CPU latency (latency kernel, device switched to CPU). ~9.55 ms is the WITHDRAWN training-driver figure, timed while the model was still on CUDA - a second GPU measurement, not a CPU measurement.",
+    "tfidf_lr_cpu_1.09_vs_1.06": "Robustness refit (max_features=None) 1.0893 ms vs ladder seed-42 (max_features=20000) 1.0597 ms. Different fitted vectorizers; both valid CPU measurements of their own fitted model. Ladder 3-seed mean 1.0841 ms.",
+    "tfidf_svm_cpu_8.47_vs_8.03": "Robustness seed-42 8.4692 ms vs ladder seed-42 8.0335 ms (same config, different kernels). Both valid; ladder 3-seed mean 8.1113 ms.",
+    "cnn_train_31.90_vs_36.05": "Same config, 8 epochs: ladder 31.90 s vs robustness 36.05 s (13% apart) on different kernels. Run-to-run variation; neither is canonical over the other.",
+    "roberta_params_124647170_vs_124646402": "Recorded Kaggle count (transformers 5.20.2) vs local config-only rebuild (transformers 5.23.0): 768 parameters (0.0006%) apart. Cause not established from repo artefacts (checkpoint absent); recorded value is canonical. DistilBERT/BiLSTM/CNN rebuilds match their recorded counts exactly.",
+    "tfidf_lr_params_40001_vs_955571": "NOT a discrepancy: different fitted vectorizers. Ladder used max_features=20000 (vocab 20,000); robustness refit used max_features=None (vocab 477,785). Both counts are correct for their own fitted model."
+  },
+  "still_needed_on_gpu_machine": [
+    "Restore checkpoints: RoBERTa best_model.pt (Kaggle dataset syedaaleezazainab/phishing-xai-checkpoint v1), DistilBERT best_distilbert.pt (dataset syedaaleezazainab/phishing-xai-distilbert-checkpoint v2), BiLSTM best_bilstm.pt (no dataset published - must be retrained or re-saved from a rerun; the file was never uploaded), CNN (never saved - must be retrained with the fixed code)",
+    "Run scripts/run_latency_explain_time.py with the fixed code (device switch + assertions + torch.cuda.synchronize): RoBERTa/BiLSTM/DistilBERT/CNN latency CPU+GPU, median of 200, batch 1, warmup 5; plus LITA/LITA-IG explanation time on the same 10 emails, lime_samples=1000",
+    "Add P90/P95 and batch sizes 1/8/32 to measure_latency output (currently median/mean only, batch 1 only)",
+    "Measure LIME-only and Transformers-Interpret-only times separately (currently only combined LITA time exists)",
+    "Measure end-to-end latency as one timed call (clean_text preprocessing + tokenization + classification + explanation)",
+    "Record the GPU model (nvidia-smi) AND the host CPU model in the output JSON for every run",
+    "Record RoBERTa training time and peak memory if RoBERTa is ever retrained (currently unrecorded and unrecoverable)",
+    "Save fitted TF-IDF pipelines (save_baseline_model) so their CPU latency can be re-measured without refitting",
+    "Re-measure CNN latency from scratch - no valid CNN latency exists at all",
+    "Optional: FLOP counting with a tool that instruments the actual executed graph (e.g. fvcore/DeepSpeed profiler) on the GPU machine, per model, at fixed max_length 256 - do not compare FLOP counts across architectures as a quality ranking (see report section 7)"
+  ]
+}

@@ -1,0 +1,187 @@
+........................................................................ [ 20%]
+........................F.......FFF.F..F..........................ss.... [ 41%]
+........................................................................ [ 62%]
+..........................................F............................. [ 83%]
+.......................................................                  [100%]
+=================================== FAILURES ===================================
+_______________ test_captum_vs_transformers_interpret_tiny_model _______________
+
+    def test_captum_vs_transformers_interpret_tiny_model():
+        """Verify Captum fallback and transformers_interpret produce matching interfaces, token counts, finite scores,
+        and Spearman rank correlation > 0.9 with matching top-5 tokens."""
+        from scipy.stats import spearmanr
+    
+        tokenizer = AutoTokenizer.from_pretrained(TINY_MODEL)
+        model = AutoModelForSequenceClassification.from_pretrained(
+            TINY_MODEL,
+            id2label={0: "Safe Email", 1: "Phishing Email"},
+            label2id={"Safe Email": 0, "Phishing Email": 1},
+        )
+    
+        explainer = TransformerExplainer(model, tokenizer, device=torch.device("cpu"))
+>       assert explainer.ti_explainer is not None, "Primary transformers-interpret explainer should be initialized."
+E       AssertionError: Primary transformers-interpret explainer should be initialized.
+E       assert None is not None
+E        +  where None = <phishing_xai.explain.TransformerExplainer object at 0x7a9d7b6bbd10>.ti_explainer
+
+tests/test_explain_and_resumability.py:60: AssertionError
+----------------------------- Captured stdout call -----------------------------
+2026-12-02 14:06:10 | WARNING | phishing_xai.explain | Could not initialize transformers-interpret (No module named 'transformers_interpret'); using Captum fallback.
+----------------------------- Captured stderr call -----------------------------
+Loading weights:   0%|          | 0/89 [00:00<?, ?it/s]Loading weights: 100%|██████████| 89/89 [00:00<00:00, 20456.66it/s]
+------------------------------ Captured log call -------------------------------
+WARNING  phishing_xai.explain:explain.py:159 Could not initialize transformers-interpret (No module named 'transformers_interpret'); using Captum fallback.
+____________________ test_sample1_image_only_ocr_and_boxes _____________________
+
+    def test_sample1_image_only_ocr_and_boxes():
+        """(a) Image-only phishing email has empty body_text and OCRs keywords + bounding boxes."""
+        res = extract_eml(SAMPLES_DIR / "sample1_image_only_phish.eml")
+        assert res["body_text"] == ""
+        img_parts = [p for p in res["parts"] if p["kind"] == "image"]
+        assert len(img_parts) == 1
+        ocr_text = img_parts[0]["text"].lower()
+>       assert "account" in ocr_text
+E       AssertionError: assert 'account' in ''
+
+tests/test_extract.py:45: AssertionError
+----------------------------- Captured stdout call -----------------------------
+2026-12-02 14:06:31 | WARNING | phishing_xai.extract | Tesseract OCR binary not found (PATH / $TESSERACT_CMD / platform default); skipping OCR for this image.
+2026-12-02 14:06:31 | WARNING | phishing_xai.extract | pyzbar unavailable (Unable to find zbar shared library); skipping pyzbar QR decode.
+------------------------------ Captured log call -------------------------------
+WARNING  phishing_xai.extract:extract.py:302 Tesseract OCR binary not found (PATH / $TESSERACT_CMD / platform default); skipping OCR for this image.
+WARNING  phishing_xai.extract:extract.py:348 pyzbar unavailable (Unable to find zbar shared library); skipping pyzbar QR decode.
+___________________ test_sample2_text_and_inline_button_ocr ____________________
+
+    def test_sample2_text_and_inline_button_ocr():
+        """(b) Normal text email with inline 'Verify Account' button extracts both body and button OCR."""
+        res = extract_eml(SAMPLES_DIR / "sample2_text_with_button.eml")
+        assert "unusual sign-in activity" in res["body_text"].lower()
+        img_parts = [p for p in res["parts"] if p["kind"] == "image"]
+        assert len(img_parts) == 1
+        ocr_text = img_parts[0]["text"].lower()
+>       assert "verify" in ocr_text
+E       AssertionError: assert 'verify' in ''
+
+tests/test_extract.py:62: AssertionError
+----------------------------- Captured stdout call -----------------------------
+2026-12-02 14:06:32 | WARNING | phishing_xai.extract | Tesseract OCR binary not found (PATH / $TESSERACT_CMD / platform default); skipping OCR for this image.
+2026-12-02 14:06:32 | WARNING | phishing_xai.extract | pyzbar unavailable (Unable to find zbar shared library); skipping pyzbar QR decode.
+------------------------------ Captured log call -------------------------------
+WARNING  phishing_xai.extract:extract.py:302 Tesseract OCR binary not found (PATH / $TESSERACT_CMD / platform default); skipping OCR for this image.
+WARNING  phishing_xai.extract:extract.py:348 pyzbar unavailable (Unable to find zbar shared library); skipping pyzbar QR decode.
+_________________________ test_sample3_qr_code_decode __________________________
+
+    def test_sample3_qr_code_decode():
+        """(c) QR code email decodes the embedded phishing URL via pyzbar."""
+        res = extract_eml(SAMPLES_DIR / "sample3_qr_phish.eml")
+        qr_parts = [p for p in res["parts"] if p["kind"] == "qr"]
+>       assert len(qr_parts) == 1
+E       assert 0 == 1
+E        +  where 0 = len([])
+
+tests/test_extract.py:70: AssertionError
+----------------------------- Captured stdout call -----------------------------
+2026-12-02 14:06:32 | WARNING | phishing_xai.extract | Tesseract OCR binary not found (PATH / $TESSERACT_CMD / platform default); skipping OCR for this image.
+2026-12-02 14:06:32 | WARNING | phishing_xai.extract | pyzbar unavailable (Unable to find zbar shared library); skipping pyzbar QR decode.
+------------------------------ Captured log call -------------------------------
+WARNING  phishing_xai.extract:extract.py:302 Tesseract OCR binary not found (PATH / $TESSERACT_CMD / platform default); skipping OCR for this image.
+WARNING  phishing_xai.extract:extract.py:348 pyzbar unavailable (Unable to find zbar shared library); skipping pyzbar QR decode.
+____________________ test_sample5_scanned_pdf_ocr_fallback _____________________
+
+    def test_sample5_scanned_pdf_ocr_fallback():
+        """(e) Scanned image-only PDF has no text layer and falls back to PyMuPDF render + OCR."""
+        res = extract_eml(SAMPLES_DIR / "sample5_scanned_pdf.eml")
+        ocr_pdf_parts = [p for p in res["parts"] if p["kind"] == "pdf_ocr"]
+        assert len(ocr_pdf_parts) == 1
+        text_lower = ocr_pdf_parts[0]["text"].lower()
+>       assert "urgent" in text_lower or "transfer" in text_lower
+E       AssertionError: assert ('urgent' in '' or 'transfer' in '')
+
+tests/test_extract.py:92: AssertionError
+----------------------------- Captured stdout call -----------------------------
+2026-12-02 14:06:32 | WARNING | phishing_xai.extract | Tesseract OCR binary not found (PATH / $TESSERACT_CMD / platform default); skipping OCR for this image.
+2026-12-02 14:06:32 | WARNING | phishing_xai.extract | pyzbar unavailable (Unable to find zbar shared library); skipping pyzbar QR decode.
+2026-12-02 14:06:32 | WARNING | phishing_xai.extract | pyzbar unavailable (Unable to find zbar shared library); skipping pyzbar QR decode.
+2026-12-02 14:06:32 | WARNING | phishing_xai.extract | Tesseract OCR binary not found (PATH / $TESSERACT_CMD / platform default); skipping OCR for this image.
+------------------------------ Captured log call -------------------------------
+WARNING  phishing_xai.extract:extract.py:302 Tesseract OCR binary not found (PATH / $TESSERACT_CMD / platform default); skipping OCR for this image.
+WARNING  phishing_xai.extract:extract.py:348 pyzbar unavailable (Unable to find zbar shared library); skipping pyzbar QR decode.
+WARNING  phishing_xai.extract:extract.py:348 pyzbar unavailable (Unable to find zbar shared library); skipping pyzbar QR decode.
+WARNING  phishing_xai.extract:extract.py:302 Tesseract OCR binary not found (PATH / $TESSERACT_CMD / platform default); skipping OCR for this image.
+____________________ test_draw_lita_boxes_on_sample1_image _____________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-4/test_draw_lita_boxes_on_sample0')
+
+    def test_draw_lita_boxes_on_sample1_image(tmp_path):
+        """Step 5: draw_lita_boxes_on_image draws red bounding boxes around top LITA words on sample 1."""
+        from PIL import Image
+        import numpy as np
+        from phishing_xai.explain import draw_lita_boxes_on_image
+    
+        res = extract_eml(SAMPLES_DIR / "sample1_image_only_phish.eml")
+        img_part = [p for p in res["parts"] if p["kind"] == "image"][0]
+        src_img_path = SAMPLES_DIR / "sample1_body.png"
+        out_img_path = tmp_path / "sample1_body_explained.png"
+    
+        saved_path = draw_lita_boxes_on_image(
+            image_input=src_img_path,
+            ocr_boxes=img_part["boxes"],
+            lita_top_words=[("Verify", 0.95), ("account", 0.88), ("closed", 0.76)],
+            output_path=out_img_path,
+            top_k=3,
+        )
+        assert saved_path.exists()
+        orig_arr = np.asarray(Image.open(src_img_path).convert("RGB"))
+        annotated_arr = np.asarray(Image.open(saved_path).convert("RGB"))
+        # Red pixels (R > 200, G < 50, B < 50) must be present in the annotated image
+        red_mask = (annotated_arr[:, :, 0] > 200) & (annotated_arr[:, :, 1] < 50) & (annotated_arr[:, :, 2] < 50)
+>       assert int(red_mask.sum()) > 50
+E       assert 0 > 50
+E        +  where 0 = int(np.int64(0))
+E        +    where np.int64(0) = <built-in method sum of numpy.ndarray object at 0x7a9d7e3177b0>()
+E        +      where <built-in method sum of numpy.ndarray object at 0x7a9d7e3177b0> = array([[False, False, False, ..., False, False, False],\n       [False, False, False, ..., False, False, False],\n      ...e, False, False, ..., False, False, False],\n       [False, False, False, ..., False, False, False]], shape=(260, 1000)).sum
+
+tests/test_extract.py:144: AssertionError
+----------------------------- Captured stdout call -----------------------------
+2026-12-02 14:06:37 | WARNING | phishing_xai.extract | Tesseract OCR binary not found (PATH / $TESSERACT_CMD / platform default); skipping OCR for this image.
+2026-12-02 14:06:37 | WARNING | phishing_xai.extract | pyzbar unavailable (Unable to find zbar shared library); skipping pyzbar QR decode.
+------------------------------ Captured log call -------------------------------
+WARNING  phishing_xai.extract:extract.py:302 Tesseract OCR binary not found (PATH / $TESSERACT_CMD / platform default); skipping OCR for this image.
+WARNING  phishing_xai.extract:extract.py:348 pyzbar unavailable (Unable to find zbar shared library); skipping pyzbar QR decode.
+___________________________ test_environment_sanity ____________________________
+
+    def test_environment_sanity():
+        import sys
+>       assert sys.version_info[:2] == (3, 10), "Python version must be 3.10"
+E       AssertionError: Python version must be 3.10
+E       assert (3, 12) == (3, 10)
+E         
+E         At index 1 diff: 12 != 10
+E         Use -v to get more diff
+
+tests/test_sanity.py:3: AssertionError
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/fitz/__init__.py:17
+  /home/hatch/workspace/phishing_xai_impl/.venv/lib/python3.12/site-packages/fitz/__init__.py:17: FutureWarning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.
+    warnings.warn(
+
+tests/test_ood_eval.py::test_evaluate_set_smoke_with_tfidf_lr
+tests/test_ood_eval.py::test_evaluate_set_smoke_with_tfidf_lr
+  /home/hatch/workspace/phishing_xai_impl/.venv/lib/python3.12/site-packages/sklearn/metrics/_ranking.py:469: UndefinedMetricWarning: Only one class is present in y_true. ROC AUC score is not defined in that case.
+    warnings.warn(
+
+tests/test_ood_eval.py::test_evaluate_set_smoke_with_tfidf_lr
+tests/test_ood_eval.py::test_evaluate_set_smoke_with_tfidf_lr
+  /home/hatch/workspace/phishing_xai_impl/.venv/lib/python3.12/site-packages/sklearn/metrics/_ranking.py:1192: UserWarning: No positive class found in y_true, recall is set to one for all thresholds.
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_explain_and_resumability.py::test_captum_vs_transformers_interpret_tiny_model
+FAILED tests/test_extract.py::test_sample1_image_only_ocr_and_boxes - Asserti...
+FAILED tests/test_extract.py::test_sample2_text_and_inline_button_ocr - Asser...
+FAILED tests/test_extract.py::test_sample3_qr_code_decode - assert 0 == 1
+FAILED tests/test_extract.py::test_sample5_scanned_pdf_ocr_fallback - Asserti...
+FAILED tests/test_extract.py::test_draw_lita_boxes_on_sample1_image - assert ...
+FAILED tests/test_sanity.py::test_environment_sanity - AssertionError: Python...
+7 failed, 334 passed, 2 skipped, 5 warnings in 239.49s (0:03:59)

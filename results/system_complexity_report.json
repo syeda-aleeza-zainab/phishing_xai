@@ -7,7 +7,7 @@
       "status": "ok",
       "reasons": {
         "latency_gpu": "NOT MEASURED \u2014 TF-IDF has no GPU implementation",
-        "explanation_time": "explanation seconds/email was never measured for this model (run_latency_explain_time.py covers RoBERTa LITA and BiLSTM LITA-IG only); NOT RUN YET"
+        "explanation_time": "explanation seconds/email was never measured for this model (run_latency_explain_time.py covers RoBERTa, BiLSTM and DistilBERT LITA; TF-IDF has no LITA path); NOT RUN YET"
       },
       "accuracy": {
         "mean": 0.9821649976156414,
@@ -44,6 +44,10 @@
         "ci_high": 0.9793212942750203
       },
       "mcnemar_p_vs_roberta": 0.3491037299167903,
+      "precision_diff_ci_vs_roberta": {
+        "ci_low": -1.0673651987914072,
+        "ci_high": 0.7308732979241495
+      },
       "params": 40001,
       "size_mb": 0.8869504928588867,
       "train_seconds": {
@@ -128,6 +132,10 @@
         "ci_high": 0.9789229368985503
       },
       "mcnemar_p_vs_roberta": 0.00018093252456122036,
+      "precision_diff_ci_vs_roberta": {
+        "ci_low": -1.125171953001491,
+        "ci_high": 0.8806157822441887
+      },
       "params": 6236034,
       "size_mb": 23.78858184814453,
       "train_seconds": {
@@ -219,6 +227,10 @@
         "ci_high": 0.9930236604974909
       },
       "mcnemar_p_vs_roberta": 0.07544035962680037,
+      "precision_diff_ci_vs_roberta": {
+        "ci_low": -2.6360373780666944,
+        "ci_high": -0.9622293168772569
+      },
       "params": 66955010,
       "size_mb": 255.44833278656006,
       "train_seconds": {
@@ -312,6 +324,7 @@
       },
       "precision_ci": null,
       "mcnemar_p_vs_roberta": null,
+      "precision_diff_ci_vs_roberta": null,
       "params": 124647170,
       "size_mb": 475.5714359283447,
       "train_seconds": null,
@@ -361,7 +374,7 @@
       "status": "ok",
       "reasons": {
         "latency_gpu": "NOT MEASURED \u2014 TF-IDF has no GPU implementation",
-        "explanation_time": "explanation seconds/email was never measured for this model (run_latency_explain_time.py covers RoBERTa LITA and BiLSTM LITA-IG only); NOT RUN YET",
+        "explanation_time": "explanation seconds/email was never measured for this model (run_latency_explain_time.py covers RoBERTa, BiLSTM and DistilBERT LITA; TF-IDF has no LITA path); NOT RUN YET",
         "faithfulness": "no faithfulness @5 found (baseline_results.json faithfulness block or faithfulness.json)",
         "multimodal": "no multimodal_eval.json for this backbone"
       },
@@ -400,6 +413,10 @@
         "ci_high": 0.9888562826001649
       },
       "mcnemar_p_vs_roberta": 0.2530381164947516,
+      "precision_diff_ci_vs_roberta": {
+        "ci_low": -2.168754194163412,
+        "ci_high": -0.4365330748088811
+      },
       "params": 3972261,
       "size_mb": 54.806246757507324,
       "train_seconds": {
@@ -541,7 +558,7 @@
       "bootstrap_ci_high": 1.0
     }
   },
-  "verdict": "Verdict (precision-first, vs best simple baseline TF-IDF+SVC): RoBERTa is below the best simple baseline by 1.30 precision points on the text test set (RoBERTa 0.9690 vs SVC 0.9820; McNemar p = 0.2530) at 28.6x CPU latency and 31.4x parameters. GPU latency multiple: NOT MEASURED (TF-IDF has no GPU implementation). Its complexity is NOT justified by a precision gain on this dataset. BiLSTM is also below SVC, by 1.00 precision points (0.9719 vs 0.9820; paired seed-42 McNemar p = 3.64e-08 \u2014 SVC is significantly better than BiLSTM on test errors), at 2.35x CPU latency and 1.57x parameters. In plain terms: on this old, highly separable Enron-style test set the cheapest model wins on precision, and neither neural model earns its cost in accuracy \u2014 RoBERTa does buy the highest recall (0.9932 vs SVC 0.9889) and the LITA explanations plus image/PDF/QR handling the baselines do not provide, while BiLSTM buys the fastest explanations (1.87 s/email vs RoBERTa 30.87 s/email). Whether that is worth it depends on the deployment budget, not on accuracy.",
+  "verdict": "Verdict (precision-first, vs best simple baseline TF-IDF+SVC): RoBERTa is below the best simple baseline by 1.30 precision points on the text test set (RoBERTa 0.9690 vs SVC 0.9820; seed-42 paired bootstrap 95% CI on the SVC minus RoBERTa precision difference [0.44, 2.17] points, which excludes zero) at 28.6x CPU latency and 31.4x parameters. GPU latency multiple: NOT MEASURED (TF-IDF has no GPU implementation). Its complexity is NOT justified by a precision gain on this dataset. BiLSTM is also below SVC, by 1.00 precision points (0.9719 vs 0.9820; seed-42 paired bootstrap 95% CI on the SVC minus BiLSTM precision difference [0.30, 2.06] points, which excludes zero), at 2.35x CPU latency and 1.57x parameters. In plain terms: on this old, highly separable Enron-style test set the cheapest model wins on precision, and neither neural model earns its cost in accuracy \u2014 RoBERTa does buy the highest recall (0.9932 vs SVC 0.9889) and the LITA explanations plus image/PDF/QR handling the baselines do not provide, while BiLSTM buys the fastest explanations (1.87 s/email vs RoBERTa 30.87 s/email). Whether that is worth it depends on the deployment budget, not on accuracy.",
   "best_baseline_comparison": {
     "baseline": "tfidf_svm (best simple baseline by 3-seed precision)",
     "text_test_n": 3495,
@@ -564,7 +581,12 @@
       ],
       "precision_gap_points": -1.2969789679494692,
       "mcnemar_p_vs_svc": 0.2530381164947516,
-      "mcnemar_note": "stored seed-42 McNemar vs RoBERTa (b=36, c=26) \u2014 the same paired errors, read from the SVC side",
+      "mcnemar_note": "stored seed-42 McNemar vs RoBERTa (b=36, c=26) \u2014 the same paired errors, read from the SVC side. A paired ERROR comparison only; it is not evidence about the precision difference (see paired_bootstrap_ci_svc_minus_roberta_points).",
+      "paired_bootstrap_ci_svc_minus_roberta_points": {
+        "ci_low": 0.4365330748088811,
+        "ci_high": 2.168754194163412
+      },
+      "paired_bootstrap_ci_note": "Seed-42 paired bootstrap 95% CI on the SVC-minus-RoBERTa precision difference, in points, from results/paper_audit/bootstrap_precision_results.json. Precision significance rests on this CI only; None means unmeasured.",
       "params_multiple": 31.37940079969569,
       "size_multiple": 8.677321729994242,
       "cpu_latency_multiple": 28.63315041816814,
@@ -619,7 +641,12 @@
       ],
       "precision_gap_points": -1.0028091366051428,
       "mcnemar_p_vs_svc": 3.641398627788796e-08,
-      "mcnemar_note": "paired seed-42 test predictions (n=3,495), exact two-sided binomial McNemar; b=16 (SVC wrong, BiLSTM right), c=65 (SVC right, BiLSTM wrong)",
+      "mcnemar_note": "paired seed-42 test predictions (n=3,495), exact two-sided binomial McNemar; b=16 (SVC wrong, BiLSTM right), c=65 (SVC right, BiLSTM wrong). A paired ERROR comparison only; it is not evidence about the precision difference (see paired_bootstrap_ci_svc_minus_bilstm_points).",
+      "paired_bootstrap_ci_svc_minus_bilstm_points": {
+        "ci_low": 0.2964621054846858,
+        "ci_high": 2.060419010467453
+      },
+      "paired_bootstrap_ci_note": "Seed-42 paired bootstrap 95% CI on the SVC-minus-BiLSTM precision difference, in points, from results/paper_audit/bootstrap_precision_results.json. Precision significance rests on this CI only; None means unmeasured.",
       "params_multiple": 1.569895331651168,
       "size_multiple": 0.4340487308572355,
       "cpu_latency_multiple": 2.349416015818006,
@@ -656,9 +683,9 @@
       "multimodal_mcnemar_p_vs_roberta": 1.0
     }
   },
-  "verdict_vs_tfidf_lr": "Verdict (precision-first): Transformer is below the best simple baseline by 0.11 precision points on the text test set (RoBERTa 0.9690 vs tfidf_lr 0.9701; McNemar p = 0.3491) at 222.6x latency and 3116.1x parameters. Its complexity is NOT justified by a precision gain on this dataset; value lies in the XAI/multimodal layer.",
+  "verdict_vs_tfidf_lr": "Verdict (precision-first): Transformer is below the best simple baseline by 0.11 precision points on the text test set (RoBERTa 0.9690 vs tfidf_lr 0.9701; paired bootstrap 95% CI on the RoBERTa minus tfidf_lr precision difference [-1.07, 0.73] points) at 222.6x latency and 3116.1x parameters. Its complexity is NOT justified by a precision gain on this dataset; value lies in the XAI/multimodal layer.",
   "recommended_deployment_model": "distilbert (S3, precision 0.9890, recall 0.9476; recall floor 0.85 met)",
-  "text_only_verdict": "Verdict (precision-first): Transformer is below the best simple baseline by 2.00 precision points (RoBERTa 0.9690 vs distilbert 0.9890; McNemar p = 0.0754) at unknown latency and 1.9x parameters. (F1 gap: 1.32 points, RoBERTa 0.9809 vs distilbert 0.9678) Its complexity is NOT justified by a precision gain on this dataset; value lies in the XAI/multimodal layer: LIME / Integrated Gradients / LITA explanations and image/PDF/QR handling that the simple baselines do not provide.",
+  "text_only_verdict": "Verdict (precision-first): Transformer is below the highest-precision model (a transformer, not a simple baseline) by 2.00 precision points (RoBERTa 0.9690 vs distilbert 0.9890; paired bootstrap 95% CI on the RoBERTa minus distilbert precision difference [-2.64, -0.96] points, which excludes zero) at 2.0x latency and 1.9x parameters. (F1 gap: 1.32 points, RoBERTa 0.9809 vs distilbert 0.9678) Its complexity is NOT justified by a precision gain on this dataset; value lies in the XAI/multimodal layer: LIME / Integrated Gradients / LITA explanations and image/PDF/QR handling that the simple baselines do not provide.",
   "agreement": {
     "status": "ok",
     "n_emails": 10,
@@ -1512,7 +1539,8 @@
     "distilbert/latency/latency_explain_time.json": "ok",
     "robustness_rerun/robustness_loaded.json": "ok",
     "robustness_rerun/baseline_results.json": "ok",
-    "paired_mcnemar_seed42.json": "ok"
+    "paired_mcnemar_seed42.json": "ok",
+    "paper_audit/bootstrap_precision_results.json": "ok"
   },
   "plots": {
     "precision_vs_latency": "system_complexity_plots/precision_vs_latency.png",

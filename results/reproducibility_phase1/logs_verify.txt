@@ -1,0 +1,4 @@
+All assertions passed.
+Wrote complexity_benchmark_results.json and 5 CSVs
+local_counts: {'roberta': 124646402, 'distilbert': 66955010, 'bilstm': 6236034, 'cnn': 6308354}
+svc_vocab: 662043 lr_vocab_robust: 477785

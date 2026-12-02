@@ -1,0 +1,394 @@
+{
+ "title": "Paired bootstrap CIs for text-test precision differences (paper audit, Task 1)",
+ "method": "Paired bootstrap of precision(B) - precision(A): 10,000 resamples with replacement, seed 42, same resample indices for both models (RandomState(42).randint, same scheme as the repo's bootstrap functions). 95% percentile CI. Precision is phishing-class precision.",
+ "n_test": 3495,
+ "n_test_positives": 1322,
+ "n_test_negatives": 2173,
+ "n_resamples": 10000,
+ "seed": 42,
+ "predictions_source": "results/baselines/baseline_results.json (per-seed y_pred embedded in the JSON)",
+ "labels_source": "results/splits.json + data/Phishing_Email.csv via phishing_xai.baselines.load_splits",
+ "verification": {
+  "roberta_eval_seed42": {
+   "n": 3495,
+   "precision_recomputed": 0.9690036900369003,
+   "precision_stored": 0.9690036900369003,
+   "recall_recomputed": 0.9931921331316188,
+   "recall_stored": 0.9931921331316188,
+   "f1_recomputed": 0.980948823309675,
+   "f1_stored": 0.980948823309675,
+   "reproduces_stored_metrics": true
+  },
+  "tfidf_svm_seed42": {
+   "n": 3495,
+   "precision_recomputed": 0.981941309255079,
+   "precision_stored": 0.981941309255079,
+   "recall_recomputed": 0.9871406959152799,
+   "recall_stored": 0.9871406959152799,
+   "f1_recomputed": 0.984534138061109,
+   "f1_stored": 0.984534138061109,
+   "reproduces_stored_metrics": true
+  },
+  "tfidf_lr_seed42": {
+   "n": 3495,
+   "precision_recomputed": 0.9707426856714179,
+   "precision_stored": 0.9707426856714179,
+   "recall_recomputed": 0.9788199697428139,
+   "recall_stored": 0.9788199697428139,
+   "f1_recomputed": 0.9747645951035782,
+   "f1_stored": 0.9747645951035782,
+   "reproduces_stored_metrics": true
+  },
+  "tfidf_lr_seed1": {
+   "n": 3495,
+   "precision_recomputed": 0.970193740685544,
+   "precision_stored": 0.970193740685544,
+   "recall_recomputed": 0.9848714069591528,
+   "recall_stored": 0.9848714069591528,
+   "f1_recomputed": 0.9774774774774775,
+   "f1_stored": 0.9774774774774775,
+   "reproduces_stored_metrics": true
+  },
+  "distilbert_seed42": {
+   "n": 3495,
+   "precision_recomputed": 0.9868012422360248,
+   "precision_stored": 0.9868012422360248,
+   "recall_recomputed": 0.9614220877458396,
+   "recall_stored": 0.9614220877458396,
+   "f1_recomputed": 0.9739463601532566,
+   "f1_stored": 0.9739463601532568,
+   "reproduces_stored_metrics": true
+  },
+  "bilstm_seed42": {
+   "n": 3495,
+   "precision_recomputed": 0.9702290076335878,
+   "precision_stored": 0.9702290076335878,
+   "recall_recomputed": 0.9614220877458396,
+   "recall_stored": 0.9614220877458396,
+   "f1_recomputed": 0.9658054711246199,
+   "f1_stored": 0.96580547112462,
+   "reproduces_stored_metrics": true
+  },
+  "cnn_seed42": {
+   "n": 3495,
+   "precision_recomputed": 0.9732006125574273,
+   "precision_stored": 0.9732006125574273,
+   "recall_recomputed": 0.9614220877458396,
+   "recall_stored": 0.9614220877458396,
+   "f1_recomputed": 0.967275494672755,
+   "f1_stored": 0.967275494672755,
+   "reproduces_stored_metrics": true
+  },
+  "roberta_identical_across_seeds_42_1_7": true,
+  "distilbert_seed42_npy_equals_embedded_y_pred": true
+ },
+ "comparisons": [
+  {
+   "id": "tfidf_svm_vs_roberta",
+   "model_a_reference": "roberta_eval",
+   "seed_a": 42,
+   "model_b_comparator": "tfidf_svm",
+   "seed_b": 42,
+   "n": 3495,
+   "precision_a_seed42": 0.9690036900369003,
+   "precision_b_seed42": 0.981941309255079,
+   "precision_b_paper_headline": 0.982,
+   "precision_b_headline_is_3seed_mean": true,
+   "observed_diff_b_minus_a": 0.012937619218178709,
+   "bootstrap": {
+    "observed_diff": 0.012937619218178709,
+    "bootstrap_mean_diff": 0.012923793727233087,
+    "ci_low": 0.004365330748088811,
+    "ci_high": 0.02168754194163412,
+    "frac_diff_le_0": 0.0014,
+    "degenerate_resamples": 0,
+    "n_resamples": 10000,
+    "seed": 42
+   },
+   "ci_excludes_0": true,
+   "mcnemar_recomputed": {
+    "b": 36,
+    "c": 26,
+    "statistic": 1.3064516129032258,
+    "p_value": 0.2530381164947516,
+    "convention": "b = A wrong / B right; c = A right / B wrong; chi-square with continuity correction, exact binomial when b+c < 25 (repo mcnemar_test)"
+   },
+   "mcnemar_p_value_stored_in_baseline_results": 0.2530381164947516,
+   "mcnemar_b_c_stored": [
+    36,
+    26
+   ],
+   "prediction_files_used": [
+    "results/baselines/baseline_results.json models.roberta_eval.per_seed[seed=42].y_pred",
+    "results/baselines/baseline_results.json models.tfidf_svm.per_seed[seed=42].y_pred"
+   ],
+   "labels_source": "results/splits.json test_indices via phishing_xai.baselines.load_splits on data/Phishing_Email.csv",
+   "conclusive": true,
+   "conclusive_basis": "paired per-example predictions on the same 3,495 test examples for both models; 10,000-resample paired bootstrap CI computed.",
+   "caveat": "Seed-42 comparison only. The paper's headline precisions for TF-IDF+SVC, TF-IDF+LR, DistilBERT and BiLSTM are 3-seed means; this CI is NOT a CI on the 3-seed-mean difference and must not be quoted as one."
+  },
+  {
+   "id": "tfidf_lr_seed42_vs_roberta",
+   "model_a_reference": "roberta_eval",
+   "seed_a": 42,
+   "model_b_comparator": "tfidf_lr",
+   "seed_b": 42,
+   "n": 3495,
+   "precision_a_seed42": 0.9690036900369003,
+   "precision_b_seed42": 0.9707426856714179,
+   "precision_b_paper_headline": 0.9701,
+   "precision_b_headline_is_3seed_mean": true,
+   "observed_diff_b_minus_a": 0.001738995634517515,
+   "bootstrap": {
+    "observed_diff": 0.001738995634517515,
+    "bootstrap_mean_diff": 0.0016943179117296296,
+    "ci_low": -0.007308732979241494,
+    "ci_high": 0.010673651987914073,
+    "frac_diff_le_0": 0.3519,
+    "degenerate_resamples": 0,
+    "n_resamples": 10000,
+    "seed": 42
+   },
+   "ci_excludes_0": false,
+   "mcnemar_recomputed": {
+    "b": 28,
+    "c": 44,
+    "statistic": 3.125,
+    "p_value": 0.07709987174354202,
+    "convention": "b = A wrong / B right; c = A right / B wrong; chi-square with continuity correction, exact binomial when b+c < 25 (repo mcnemar_test)"
+   },
+   "mcnemar_p_value_stored_in_baseline_results": 0.3491037299167903,
+   "mcnemar_b_c_stored": [
+    32,
+    41
+   ],
+   "prediction_files_used": [
+    "results/baselines/baseline_results.json models.roberta_eval.per_seed[seed=42].y_pred",
+    "results/baselines/baseline_results.json models.tfidf_lr.per_seed[seed=42].y_pred"
+   ],
+   "labels_source": "results/splits.json test_indices via phishing_xai.baselines.load_splits on data/Phishing_Email.csv",
+   "conclusive": true,
+   "conclusive_basis": "paired per-example predictions on the same 3,495 test examples for both models; 10,000-resample paired bootstrap CI computed.",
+   "caveat": "Seed-42 comparison only. The paper's headline precisions for TF-IDF+SVC, TF-IDF+LR, DistilBERT and BiLSTM are 3-seed means; this CI is NOT a CI on the 3-seed-mean difference and must not be quoted as one."
+  },
+  {
+   "id": "distilbert_seed42_vs_roberta",
+   "model_a_reference": "roberta_eval",
+   "seed_a": 42,
+   "model_b_comparator": "distilbert",
+   "seed_b": 42,
+   "n": 3495,
+   "precision_a_seed42": 0.9690036900369003,
+   "precision_b_seed42": 0.9868012422360248,
+   "precision_b_paper_headline": 0.989,
+   "precision_b_headline_is_3seed_mean": true,
+   "observed_diff_b_minus_a": 0.01779755219912449,
+   "bootstrap": {
+    "observed_diff": 0.01779755219912449,
+    "bootstrap_mean_diff": 0.017798583681764683,
+    "ci_low": 0.00962229316877257,
+    "ci_high": 0.026360373780666944,
+    "frac_diff_le_0": 0.0,
+    "degenerate_resamples": 0,
+    "n_resamples": 10000,
+    "seed": 42
+   },
+   "ci_excludes_0": true,
+   "mcnemar_recomputed": {
+    "b": 32,
+    "c": 49,
+    "statistic": 3.1604938271604937,
+    "p_value": 0.07544035962680037,
+    "convention": "b = A wrong / B right; c = A right / B wrong; chi-square with continuity correction, exact binomial when b+c < 25 (repo mcnemar_test)"
+   },
+   "mcnemar_p_value_stored_in_baseline_results": 0.07544035962680037,
+   "mcnemar_b_c_stored": [
+    49,
+    32
+   ],
+   "prediction_files_used": [
+    "results/baselines/baseline_results.json models.roberta_eval.per_seed[seed=42].y_pred",
+    "results/baselines/baseline_results.json models.distilbert.per_seed[seed=42].y_pred"
+   ],
+   "labels_source": "results/splits.json test_indices via phishing_xai.baselines.load_splits on data/Phishing_Email.csv",
+   "conclusive": true,
+   "conclusive_basis": "paired per-example predictions on the same 3,495 test examples for both models; 10,000-resample paired bootstrap CI computed.",
+   "caveat": "Seed-42 comparison only. The paper's headline precisions for TF-IDF+SVC, TF-IDF+LR, DistilBERT and BiLSTM are 3-seed means; this CI is NOT a CI on the 3-seed-mean difference and must not be quoted as one."
+  },
+  {
+   "id": "bilstm_vs_roberta",
+   "model_a_reference": "roberta_eval",
+   "seed_a": 42,
+   "model_b_comparator": "bilstm",
+   "seed_b": 42,
+   "n": 3495,
+   "precision_a_seed42": 0.9690036900369003,
+   "precision_b_seed42": 0.9702290076335878,
+   "precision_b_paper_headline": 0.9719,
+   "precision_b_headline_is_3seed_mean": true,
+   "observed_diff_b_minus_a": 0.0012253175966874252,
+   "bootstrap": {
+    "observed_diff": 0.0012253175966874252,
+    "bootstrap_mean_diff": 0.001195890889407053,
+    "ci_low": -0.008806157822441887,
+    "ci_high": 0.01125171953001491,
+    "frac_diff_le_0": 0.4147,
+    "degenerate_resamples": 0,
+    "n_resamples": 10000,
+    "seed": 42
+   },
+   "ci_excludes_0": false,
+   "mcnemar_recomputed": {
+    "b": 32,
+    "c": 71,
+    "statistic": 14.019417475728156,
+    "p_value": 0.00018093252456122036,
+    "convention": "b = A wrong / B right; c = A right / B wrong; chi-square with continuity correction, exact binomial when b+c < 25 (repo mcnemar_test)"
+   },
+   "mcnemar_p_value_stored_in_baseline_results": 0.00018093252456122036,
+   "mcnemar_b_c_stored": [
+    32,
+    71
+   ],
+   "prediction_files_used": [
+    "results/baselines/baseline_results.json models.roberta_eval.per_seed[seed=42].y_pred",
+    "results/baselines/baseline_results.json models.bilstm.per_seed[seed=42].y_pred"
+   ],
+   "labels_source": "results/splits.json test_indices via phishing_xai.baselines.load_splits on data/Phishing_Email.csv",
+   "conclusive": true,
+   "conclusive_basis": "paired per-example predictions on the same 3,495 test examples for both models; 10,000-resample paired bootstrap CI computed.",
+   "caveat": "Seed-42 comparison only. The paper's headline precisions for TF-IDF+SVC, TF-IDF+LR, DistilBERT and BiLSTM are 3-seed means; this CI is NOT a CI on the 3-seed-mean difference and must not be quoted as one."
+  },
+  {
+   "id": "cnn_vs_roberta",
+   "model_a_reference": "roberta_eval",
+   "seed_a": 42,
+   "model_b_comparator": "cnn",
+   "seed_b": 42,
+   "n": 3495,
+   "precision_a_seed42": 0.9690036900369003,
+   "precision_b_seed42": 0.9732006125574273,
+   "precision_b_paper_headline": 0.9732,
+   "precision_b_headline_is_3seed_mean": false,
+   "observed_diff_b_minus_a": 0.004196922520526947,
+   "bootstrap": {
+    "observed_diff": 0.004196922520526947,
+    "bootstrap_mean_diff": 0.004122604754441353,
+    "ci_low": -0.005239009579001458,
+    "ci_high": 0.013451129821227994,
+    "frac_diff_le_0": 0.1951,
+    "degenerate_resamples": 0,
+    "n_resamples": 10000,
+    "seed": 42
+   },
+   "ci_excludes_0": false,
+   "mcnemar_recomputed": {
+    "b": 31,
+    "c": 66,
+    "statistic": 11.917525773195877,
+    "p_value": 0.0005560828940536131,
+    "convention": "b = A wrong / B right; c = A right / B wrong; chi-square with continuity correction, exact binomial when b+c < 25 (repo mcnemar_test)"
+   },
+   "mcnemar_p_value_stored_in_baseline_results": 0.0005560828940536131,
+   "mcnemar_b_c_stored": [
+    31,
+    66
+   ],
+   "prediction_files_used": [
+    "results/baselines/baseline_results.json models.roberta_eval.per_seed[seed=42].y_pred",
+    "results/baselines/baseline_results.json models.cnn.per_seed[seed=42].y_pred"
+   ],
+   "labels_source": "results/splits.json test_indices via phishing_xai.baselines.load_splits on data/Phishing_Email.csv",
+   "conclusive": true,
+   "conclusive_basis": "paired per-example predictions on the same 3,495 test examples for both models; 10,000-resample paired bootstrap CI computed.",
+   "caveat": "Seed-42 comparison only. The paper's headline precisions for TF-IDF+SVC, TF-IDF+LR, DistilBERT and BiLSTM are 3-seed means; this CI is NOT a CI on the 3-seed-mean difference and must not be quoted as one."
+  },
+  {
+   "id": "tfidf_svm_vs_bilstm",
+   "model_a_reference": "bilstm",
+   "seed_a": 42,
+   "model_b_comparator": "tfidf_svm",
+   "seed_b": 42,
+   "n": 3495,
+   "precision_a_seed42": 0.9702290076335878,
+   "precision_b_seed42": 0.981941309255079,
+   "precision_b_paper_headline": 0.982,
+   "precision_b_headline_is_3seed_mean": true,
+   "observed_diff_b_minus_a": 0.011712301621491283,
+   "bootstrap": {
+    "observed_diff": 0.011712301621491283,
+    "bootstrap_mean_diff": 0.011727902837826034,
+    "ci_low": 0.002964621054846858,
+    "ci_high": 0.02060419010467453,
+    "frac_diff_le_0": 0.0048,
+    "degenerate_resamples": 0,
+    "n_resamples": 10000,
+    "seed": 42
+   },
+   "ci_excludes_0": true,
+   "mcnemar_recomputed": {
+    "b": 65,
+    "c": 16,
+    "statistic": 28.444444444444443,
+    "p_value": 9.64260673022825e-08,
+    "convention": "b = A wrong / B right; c = A right / B wrong; chi-square with continuity correction, exact binomial when b+c < 25 (repo mcnemar_test)"
+   },
+   "mcnemar_p_value_stored_in_baseline_results": null,
+   "mcnemar_b_c_stored": null,
+   "prediction_files_used": [
+    "results/baselines/baseline_results.json models.bilstm.per_seed[seed=42].y_pred",
+    "results/baselines/baseline_results.json models.tfidf_svm.per_seed[seed=42].y_pred"
+   ],
+   "labels_source": "results/splits.json test_indices via phishing_xai.baselines.load_splits on data/Phishing_Email.csv",
+   "conclusive": true,
+   "conclusive_basis": "paired per-example predictions on the same 3,495 test examples for both models; 10,000-resample paired bootstrap CI computed.",
+   "caveat": "Seed-42 comparison only. The paper's headline precisions for TF-IDF+SVC, TF-IDF+LR, DistilBERT and BiLSTM are 3-seed means; this CI is NOT a CI on the 3-seed-mean difference and must not be quoted as one."
+  },
+  {
+   "id": "tfidf_lr_seed1_vs_roberta",
+   "model_a_reference": "roberta_eval",
+   "seed_a": 42,
+   "model_b_comparator": "tfidf_lr",
+   "seed_b": 1,
+   "n": 3495,
+   "precision_a_seed42": 0.9690036900369003,
+   "precision_b_seed42": 0.970193740685544,
+   "precision_b_paper_headline": 0.9701,
+   "precision_b_headline_is_3seed_mean": true,
+   "observed_diff_b_minus_a": 0.0011900506486436369,
+   "bootstrap": {
+    "observed_diff": 0.0011900506486436369,
+    "bootstrap_mean_diff": 0.0011570469390725638,
+    "ci_low": -0.00820302987204428,
+    "ci_high": 0.010523605867298494,
+    "frac_diff_le_0": 0.4117,
+    "degenerate_resamples": 0,
+    "n_resamples": 10000,
+    "seed": 42
+   },
+   "ci_excludes_0": false,
+   "mcnemar_recomputed": {
+    "b": 32,
+    "c": 41,
+    "statistic": 0.8767123287671232,
+    "p_value": 0.3491037299167903,
+    "convention": "b = A wrong / B right; c = A right / B wrong; chi-square with continuity correction, exact binomial when b+c < 25 (repo mcnemar_test)"
+   },
+   "mcnemar_p_value_stored_in_baseline_results": 0.3491037299167903,
+   "mcnemar_b_c_stored": [
+    32,
+    41
+   ],
+   "prediction_files_used": [
+    "results/baselines/baseline_results.json models.roberta_eval.per_seed[seed=42].y_pred",
+    "results/baselines/baseline_results.json models.tfidf_lr.per_seed[seed=1].y_pred"
+   ],
+   "labels_source": "results/splits.json test_indices via phishing_xai.baselines.load_splits on data/Phishing_Email.csv",
+   "conclusive": true,
+   "conclusive_basis": "paired per-example predictions on the same 3,495 test examples for both models; 10,000-resample paired bootstrap CI computed.",
+   "caveat": "Seed-42 comparison only. The paper's headline precisions for TF-IDF+SVC, TF-IDF+LR, DistilBERT and BiLSTM are 3-seed means; this CI is NOT a CI on the 3-seed-mean difference and must not be quoted as one."
+  }
+ ],
+ "caveat_seed42_vs_3seed_mean": "RoBERTa is single-seed 42. DistilBERT / TF-IDF+SVC / TF-IDF+LR / BiLSTM headline precisions in the paper are 3-seed means. Every CI below is a seed-42 paired comparison only; it does not test the 3-seed-mean difference.",
+ "mcnemar_note": "McNemar p-values are recomputed here for the inventory only. McNemar tests paired classification errors; it is not evidence about a precision difference and is never used as such in this audit."
+}

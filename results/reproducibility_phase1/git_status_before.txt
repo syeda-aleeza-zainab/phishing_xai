@@ -1,0 +1,31 @@
+ M README.md
+ M decision.md
+ M docs/MULTIMODAL_NOTE.md
+ M docs/PROJECT_LOG.md
+ M results/RESULTS.md
+ M results/distilbert/PLAN.md
+ M results/system_complexity_report.json
+ M results/system_complexity_report.md
+ M scripts/run_baselines.py
+ M scripts/run_distilbert_final.py
+ M scripts/run_system_complexity_report.py
+ M src/phishing_xai/baselines.py
+ M tests/test_extract.py
+ M tests/test_system_complexity_report.py
+?? CORRECTION_LOG.md
+?? DATASET_PROVENANCE.md
+?? EXPERIMENT_INVENTORY.md
+?? IMPLEMENTATION_PLAN.md
+?? LEAKAGE_RECONCILIATION.md
+?? PAPER_CORRECTIONS.md
+?? PAPER_SCIENTIFIC_AUDIT.md
+?? PHASE0_FINALIZATION.md
+?? RECONCILIATION_PREVIEW.md
+?? REPRODUCIBILITY_BASELINE.md
+?? RESEARCH_AUDIT.md
+?? TREE_RECONCILIATION.md
+?? results/finalization_pytest.log
+?? results/paper_audit/
+?? results/reproducibility_baseline_pytest.log
+?? results/reproducibility_phase1/
+?? tests/test_latency_device.py

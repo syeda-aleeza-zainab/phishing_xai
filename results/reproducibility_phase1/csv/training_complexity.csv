@@ -1,0 +1,7 @@
+model,train_seconds,epochs_run,seconds_per_epoch,batch_size,lr,max_length,optimizer_or_notes,hardware,source_file,status
+roberta,,3,,8,1e-5,256,"AdamW, AMP on, 14078 balanced train rows",Kaggle Tesla T4,results/metrics.json (config only),blocked - training time never recorded
+distilbert,388.27 / 388.63 / 389.11 (mean 388.67),3 / 3 / 3,~129.6,16,2e-5,256,"AdamW wd 0.01, patience 3, AMP on, best_epoch 3/1/3",Kaggle Tesla T4,"results/distilbert/seed_{42,1,7}/metrics.json",verified_prior
+bilstm,159.38 / 157.10 / 90.92 (mean 135.80),7 / 7 / 4,~22.8 / ~22.4 / ~22.7,16,0.002,128,"Adam, early stopping patience 3",Kaggle Tesla T4,results/baselines/baseline_results.json,verified_prior
+cnn,31.90 (ladder) / 36.05 (robustness),8 / 8,3.99 / 4.51,32,0.001,256,"Adam, early stopping patience 3",Kaggle Tesla T4,results/baselines/baseline_results.json; results/robustness_rerun/baseline_results.json,verified_prior (two kernels differ 13%)
+tfidf_lr,11.40 / 3.42 / 10.25 (mean 8.36); robustness refit 10.20,n/a,n/a,n/a,n/a,n/a,LogisticRegression C=10; refit used max_features=None,Kaggle notebook CPU (model not recorded),results/baselines/baseline_results.json; results/robustness_rerun/baseline_results.json,verified_prior
+tfidf_svm,116.00 / 124.98 / 87.35 (mean 109.44); robustness refit 115.24,n/a,n/a,n/a,n/a,n/a,LinearSVC C=5 + 3-fold sigmoid calibration,Kaggle notebook CPU (model not recorded),results/baselines/baseline_results.json; results/robustness_rerun/baseline_results.json,verified_prior

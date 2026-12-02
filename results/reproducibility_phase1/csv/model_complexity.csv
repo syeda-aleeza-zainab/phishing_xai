@@ -1,0 +1,7 @@
+model,architecture,params_recorded,params_local_rebuild_this_machine,trainable_params,checkpoint_size_mb_recorded,checkpoint_size_mb_fp32_weights_local,feature_dimensionality_or_vocab,checkpoint_present_locally,status
+roberta,"roberta-base 12-layer transformer, hidden 768, vocab 50265",124647170,124646402,124646402,475.5714,475.4883,50265 (BPE vocab),no,"verified_prior + measured_here (768-param rebuild gap, see report)"
+distilbert,"distilbert-base-uncased 6-layer transformer, hidden 768, vocab 30522",66955010,66955010,66955010,255.4483,255.4131,30522 (WordPiece vocab),no,verified_prior + measured_here (exact match)
+bilstm,"BiLSTM emb 200, hidden 64, 2 layers, max_len 128, vocab 30000",6236034,6236034,6236034,23.7886,23.7886,30000 (train-split word vocab),no,verified_prior + measured_here (exact match)
+cnn,"1D-CNN emb 200, 128 filters, kernels 3/4/5, max_len 256, vocab 30000",6308354,6308354,6308354,24.0645,24.0645,30000 (train-split word vocab),no,verified_prior + measured_here (exact match)
+tfidf_lr,TF-IDF word 1-2 grams + LogisticRegression C=10,40001 (ladder) / 955571 (robustness refit),n/a - no fitted artefact,n/a,0.8870 (ladder) / 16.2382 (robustness),n/a,20000 (ladder) / 477785 (robustness),no,verified_prior (counts differ: different fitted vectorizers)
+tfidf_svm,"TF-IDF char_wb 3-6 grams + LinearSVC C=5, 3-fold sigmoid calibration",3972261,n/a - no fitted artefact,n/a,54.8062,n/a,662043 (x3 calibrated copies),no,verified_prior

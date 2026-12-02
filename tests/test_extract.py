@@ -11,15 +11,28 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from phishing_xai.extract import extract_eml
-from scripts.make_multimodal_samples import SAMPLES_DIR, generate_samples
+from scripts.make_multimodal_samples import SAMPLES_DIR
+
+SAMPLE_FILENAMES = (
+    "sample1_image_only_phish.eml",
+    "sample2_text_with_button.eml",
+    "sample3_qr_phish.eml",
+    "sample4_text_pdf_invoice.eml",
+    "sample5_scanned_pdf.eml",
+    "sample6_clean_benign.eml",
+)
 
 
 @pytest.fixture(scope="module", autouse=True)
 def ensure_multimodal_samples():
-    """Ensure the 6 multimodal sample .eml files exist before running extraction tests."""
-    paths = generate_samples(SAMPLES_DIR)
-    assert len(paths) == 6
-    return paths
+    """Fail fast if any committed multimodal sample .eml is missing.
+
+    The samples are committed fixtures: tests read them, never regenerate
+    them in place. (Regenerating rewrites the embedded PDFs with fresh
+    random document IDs, mutating tracked files on every run.)
+    """
+    missing = [name for name in SAMPLE_FILENAMES if not (SAMPLES_DIR / name).is_file()]
+    assert not missing, f"missing committed multimodal samples: {missing}"
 
 
 def test_sample1_image_only_ocr_and_boxes():

@@ -1,0 +1,7 @@
+model,peak_cpu_rss_mb,peak_cuda_mb,fp32_weights_mb,adamw_training_estimate_mb,source_file,status,note
+roberta,,,475.49,"~1994 (weights+grads+Adam states, fp32 estimate, not measured)",results/baselines/baseline_results.json (S4 peak null),blocked,No peak-memory record exists for RoBERTa
+distilbert,5586.14 (max of 3 seeds),1725.16 (max of 3 seeds),255.41,"~1071 (estimate, not measured)","results/distilbert/seed_{42,1,7}/metrics.json",verified_prior,"Peak RSS is whole-process memory, not model-only"
+bilstm,2554.14 (max of 3 seeds),166.52 (identical in all 3 seeds - flagged),23.79,"~100 (estimate, not measured)",results/baselines/baseline_results.json,verified_prior,"Peak RSS is whole-process memory, not model-only"
+cnn,4087.68 (robustness) / 2289.97 (ladder),213.46 (identical in both runs - flagged),24.06,"~101 (estimate, not measured)",results/robustness_rerun/baseline_results.json; results/baselines/baseline_results.json,verified_prior,"Peak RSS is whole-process memory, not model-only"
+tfidf_lr,2276.21 (max of 3 seeds); robustness 2214.89,0.0,"n/a (fitted pipeline, not weights)",n/a,results/baselines/baseline_results.json; results/robustness_rerun/baseline_results.json,verified_prior,"Peak RSS is whole-process memory, not model-only"
+tfidf_svm,4652.72 (max of 3 seeds); robustness 3963.57,0.0,"n/a (fitted pipeline, not weights)",n/a,results/baselines/baseline_results.json; results/robustness_rerun/baseline_results.json,verified_prior,"Peak RSS is whole-process memory, not model-only"

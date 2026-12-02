@@ -43,7 +43,8 @@ passed across the directly affected suites
 `test_baselines`, `test_scorer_adapter`), 52 passed (OOD, multimodal,
 explain/LITA) and 25 passed (faithfulness/ablation, model/train,
 complexity report). Full local suite, coordinator's count 2026-11-20:
-322 passed / 7 failed, all 7 pre-existing env-only failures (incl.
+322 passed / 7 failed — **UNVERIFIED: no saved local full-suite log supports this count (it also contradicts the 321 test functions on disk, 322+7=329 collected)**. The logged baseline run (2026-12-02, Task 5) is **326 passed / 7 failed (333 collected)**; see `results/REPRODUCIBILITY_BASELINE.md` and `results/reproducibility_baseline_pytest.log`. The 7 failures were reported as pre-existing
+env-only failures (incl.
 the `transformers-interpret`-not-installed assertion and the Python
 3.10-vs-3.13 env sanity check). Real-model debug tuning verified
 locally on CPU (2 trials, 1 epoch, 200 train / 100 val, real

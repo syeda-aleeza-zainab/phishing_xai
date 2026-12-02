@@ -1,0 +1,11 @@
+Stage B recomputation — read-only; no training, no git, no writes outside results/reproducibility_phase1/
+torch 2.15.0+cpu cuda_available=False
+.pt checkpoint files in repo (excl .venv): 0 []
+load_data rows: 18631 (raw 18650); after dedup: 17513
+load_splits OK: train=11215 val=2803 test=3495; test labels 0=2173 1=1322
+roberta: seeds=[42, 1, 7] distinct y_pred hashes=1/3
+tfidf_svm: seeds=[42, 1, 7] distinct y_pred hashes=3/3
+tfidf_lr: seeds=[1, 7, 42] distinct y_pred hashes=3/3
+distilbert: seeds=[42, 1, 7] distinct y_pred hashes=3/3
+bilstm: seeds=[42, 1, 7] distinct y_pred hashes=3/3
+cnn: seeds=[42] distinct y_pred hashes=1/1

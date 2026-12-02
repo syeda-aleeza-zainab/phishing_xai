@@ -56,6 +56,8 @@ from phishing_xai.augment import balance_training_data  # noqa: E402
 from phishing_xai.baselines import (  # noqa: E402
     DEFAULT_SEEDS,
     aggregate_seed_results,
+    assert_baseline_on_cpu,
+    baseline_device_type,
     build_distilbert_wrapper,
     compute_metrics_full,
     fit_threshold_for_recall,
@@ -163,18 +165,26 @@ def run_seed(
 
     # Latency (median of 200, batch 1) on the frozen best model: CPU and,
     # when CUDA is available, GPU via set_device — inference-only timing.
+    # The wrapper is built on the training device (CUDA when available),
+    # so CPU timing must move it to CPU first and prove the move: timing
+    # it while still on CUDA and writing a hardcoded "cpu" label was the
+    # CPU-latency bug (stored "CPU" medians ~9.5 ms were second GPU times;
+    # the correctly measured CPU figure is 118.62 ms).
     latency: Dict[str, Any] = {}
     try:
+        wrapper.set_device(torch.device("cpu"))
+        assert_baseline_on_cpu(wrapper)
         latency["cpu"] = measure_latency(wrapper.predict_proba, test_texts, n=200)
-        latency["cpu"]["device"] = "cpu"
+        latency["cpu"]["device"] = baseline_device_type(wrapper)
     except Exception as exc:  # noqa: BLE001
         logger.warning(f"Seed {seed}: CPU latency failed ({exc}).")
         latency["cpu"] = {"status": "NOT RUN YET", "reason": str(exc)}
     if torch.cuda.is_available():
         try:
             wrapper.set_device(torch.device("cuda"))
+            assert baseline_device_type(wrapper) == "cuda"
             latency["gpu"] = measure_latency(wrapper.predict_proba, test_texts, n=200)
-            latency["gpu"]["device"] = "cuda"
+            latency["gpu"]["device"] = baseline_device_type(wrapper)
         except Exception as exc:  # noqa: BLE001
             logger.warning(f"Seed {seed}: GPU latency failed ({exc}).")
             latency["gpu"] = {"status": "NOT RUN YET", "reason": str(exc)}

@@ -1,0 +1,16 @@
+python 3.12.3 | torch 2.15.0+cpu | cuda False
+platform Linux-7.0.0-44-generic-x86_64-with-glibc2.39 | cpu count 4
+roberta total params: 124646402
+roberta trainable params: 124646402
+roberta config: vocab 50265 hidden 768 layers 12 heads 12 max_pos 512 labels 2
+roberta size fp32 MB: 475.48828887939453
+distilbert total params: 66955010
+distilbert trainable params: 66955010
+distilbert config: vocab 30522 hidden 768 layers 6 heads 12 labels 2
+distilbert size fp32 MB: 255.41309356689453
+bilstm total params: 6236034 | count_params_torch: 6236034
+bilstm size fp32 MB: 23.78858184814453
+bilstm non-trainable (padding embedding row): 0
+cnn total params: 6308354 | count_params_torch: 6308354
+cnn size fp32 MB: 24.06446075439453
+bilstm DEFAULTS hidden=128 params: 6734210 (NOT the fitted model; fitted hidden=64)

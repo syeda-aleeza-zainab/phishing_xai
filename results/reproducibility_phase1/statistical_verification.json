@@ -1,0 +1,667 @@
+{
+ "title": "Stage C (Phase 1) \u2014 independent statistical verification",
+ "method": "Independent reimplementation. Paired bootstrap of precision(B) - precision(A), 10,000 resamples, seed 42, same resample indices for both models. Exact-scheme run uses numpy RandomState(42).randint (the audit's scheme); a second run uses numpy default_rng(42).integers as a Monte-Carlo stability check. 95% percentile CI. Precision is phishing-class precision (label 1).",
+ "n_test": 3495,
+ "n_resamples": 10000,
+ "seed": 42,
+ "labels_verification": {
+  "n_test_direct_rebuild": 3495,
+  "n_test_load_splits": 3495,
+  "n_test_positives_label1_phishing": 1322,
+  "n_test_negatives_label0_safe": 2173,
+  "direct_rebuild_equals_load_splits": true,
+  "positive_class": "label 1 = Phishing Email (data.py LABEL_MAP)"
+ },
+ "predictions_verification": {
+  "roberta_eval_seed42": {
+   "n": 3495,
+   "precision_recomputed": 0.9690036900369003,
+   "precision_stored": 0.9690036900369003,
+   "recall_recomputed": 0.9931921331316188,
+   "recall_stored": 0.9931921331316188,
+   "f1_recomputed": 0.980948823309675,
+   "f1_stored": 0.980948823309675,
+   "reproduces_stored_metrics": true
+  },
+  "tfidf_svm_seed42": {
+   "n": 3495,
+   "precision_recomputed": 0.981941309255079,
+   "precision_stored": 0.981941309255079,
+   "recall_recomputed": 0.9871406959152799,
+   "recall_stored": 0.9871406959152799,
+   "f1_recomputed": 0.984534138061109,
+   "f1_stored": 0.984534138061109,
+   "reproduces_stored_metrics": true
+  },
+  "tfidf_lr_seed42": {
+   "n": 3495,
+   "precision_recomputed": 0.9707426856714179,
+   "precision_stored": 0.9707426856714179,
+   "recall_recomputed": 0.9788199697428139,
+   "recall_stored": 0.9788199697428139,
+   "f1_recomputed": 0.9747645951035782,
+   "f1_stored": 0.9747645951035782,
+   "reproduces_stored_metrics": true
+  },
+  "tfidf_lr_seed1": {
+   "n": 3495,
+   "precision_recomputed": 0.970193740685544,
+   "precision_stored": 0.970193740685544,
+   "recall_recomputed": 0.9848714069591528,
+   "recall_stored": 0.9848714069591528,
+   "f1_recomputed": 0.9774774774774775,
+   "f1_stored": 0.9774774774774775,
+   "reproduces_stored_metrics": true
+  },
+  "distilbert_seed42": {
+   "n": 3495,
+   "precision_recomputed": 0.9868012422360248,
+   "precision_stored": 0.9868012422360248,
+   "recall_recomputed": 0.9614220877458396,
+   "recall_stored": 0.9614220877458396,
+   "f1_recomputed": 0.9739463601532566,
+   "f1_stored": 0.9739463601532568,
+   "reproduces_stored_metrics": true
+  },
+  "bilstm_seed42": {
+   "n": 3495,
+   "precision_recomputed": 0.9702290076335878,
+   "precision_stored": 0.9702290076335878,
+   "recall_recomputed": 0.9614220877458396,
+   "recall_stored": 0.9614220877458396,
+   "f1_recomputed": 0.9658054711246199,
+   "f1_stored": 0.96580547112462,
+   "reproduces_stored_metrics": true
+  },
+  "cnn_seed42": {
+   "n": 3495,
+   "precision_recomputed": 0.9732006125574273,
+   "precision_stored": 0.9732006125574273,
+   "recall_recomputed": 0.9614220877458396,
+   "recall_stored": 0.9614220877458396,
+   "f1_recomputed": 0.967275494672755,
+   "f1_stored": 0.967275494672755,
+   "reproduces_stored_metrics": true
+  },
+  "distilbert_seed42_npy_equals_embedded_y_pred": true
+ },
+ "comparisons": [
+  {
+   "id": "tfidf_svm_vs_roberta",
+   "model_a_reference": "roberta_eval",
+   "seed_a": 42,
+   "model_b_comparator": "tfidf_svm",
+   "seed_b": 42,
+   "direction": "precision(tfidf_svm, seed 42) minus precision(roberta_eval, seed 42)",
+   "n": 3495,
+   "positive_class": "label 1 = phishing",
+   "precision_a": 0.9690036900369003,
+   "precision_b": 0.981941309255079,
+   "observed_diff_b_minus_a": 0.012937619218178709,
+   "bootstrap_exact_scheme": {
+    "observed_diff": 0.012937619218178709,
+    "bootstrap_mean_diff": 0.012923793727233087,
+    "ci_low": 0.004365330748088811,
+    "ci_high": 0.02168754194163412,
+    "frac_diff_le_0": 0.0014,
+    "degenerate_resamples": 0,
+    "n_resamples": 10000,
+    "seed": 42,
+    "rng_kind": "legacy"
+   },
+   "bootstrap_independent_rng": {
+    "observed_diff": 0.012937619218178709,
+    "bootstrap_mean_diff": 0.012965384282512597,
+    "ci_low": 0.004851551707981708,
+    "ci_high": 0.02158442641660632,
+    "frac_diff_le_0": 0.0014,
+    "degenerate_resamples": 0,
+    "n_resamples": 10000,
+    "seed": 42,
+    "rng_kind": "independent"
+   },
+   "ci_excludes_0_exact": true,
+   "mcnemar_recomputed_independent": {
+    "b": 36,
+    "c": 26,
+    "statistic": 1.3064516129032258,
+    "p_value": 0.2530381164947516
+   },
+   "prediction_files_used": [
+    "results/baselines/baseline_results.json models.roberta_eval.per_seed[seed=42].y_pred",
+    "results/baselines/baseline_results.json models.tfidf_svm.per_seed[seed=42].y_pred"
+   ],
+   "labels_source": "results/splits.json test_indices + data/Phishing_Email.csv (direct rebuild, cross-checked against load_splits)",
+   "status": "computed",
+   "audit_file_bootstrap": {
+    "observed_diff": 0.012937619218178709,
+    "bootstrap_mean_diff": 0.012923793727233087,
+    "ci_low": 0.004365330748088811,
+    "ci_high": 0.02168754194163412,
+    "frac_diff_le_0": 0.0014,
+    "degenerate_resamples": 0,
+    "n_resamples": 10000,
+    "seed": 42
+   },
+   "exact_reproduction": {
+    "ci_low_abs_diff": 0.0,
+    "ci_high_abs_diff": 0.0,
+    "observed_diff_abs_diff": 0.0,
+    "reproduces_audit_exactly": true
+   },
+   "mcnemar_matches_audit_file": true,
+   "mcnemar_p_value_stored_in_baseline_results": 0.2530381164947516,
+   "independent_rng_agreement": {
+    "ci_low_abs_diff": 0.0004862209598928968,
+    "ci_high_abs_diff": 0.00010311552502779986,
+    "agrees_within_mc_tolerance": true
+   },
+   "paper_quoted_ci_points": [
+    0.44,
+    2.17
+   ],
+   "paper_quote_matches_recomputed": true
+  },
+  {
+   "id": "tfidf_lr_seed42_vs_roberta",
+   "model_a_reference": "roberta_eval",
+   "seed_a": 42,
+   "model_b_comparator": "tfidf_lr",
+   "seed_b": 42,
+   "direction": "precision(tfidf_lr, seed 42) minus precision(roberta_eval, seed 42)",
+   "n": 3495,
+   "positive_class": "label 1 = phishing",
+   "precision_a": 0.9690036900369003,
+   "precision_b": 0.9707426856714179,
+   "observed_diff_b_minus_a": 0.001738995634517515,
+   "bootstrap_exact_scheme": {
+    "observed_diff": 0.001738995634517515,
+    "bootstrap_mean_diff": 0.0016943179117296296,
+    "ci_low": -0.007308732979241494,
+    "ci_high": 0.010673651987914073,
+    "frac_diff_le_0": 0.3519,
+    "degenerate_resamples": 0,
+    "n_resamples": 10000,
+    "seed": 42,
+    "rng_kind": "legacy"
+   },
+   "bootstrap_independent_rng": {
+    "observed_diff": 0.001738995634517515,
+    "bootstrap_mean_diff": 0.0017509291529344316,
+    "ci_low": -0.007228944545605681,
+    "ci_high": 0.010616765798537061,
+    "frac_diff_le_0": 0.347,
+    "degenerate_resamples": 0,
+    "n_resamples": 10000,
+    "seed": 42,
+    "rng_kind": "independent"
+   },
+   "ci_excludes_0_exact": false,
+   "mcnemar_recomputed_independent": {
+    "b": 28,
+    "c": 44,
+    "statistic": 3.125,
+    "p_value": 0.07709987174354202
+   },
+   "prediction_files_used": [
+    "results/baselines/baseline_results.json models.roberta_eval.per_seed[seed=42].y_pred",
+    "results/baselines/baseline_results.json models.tfidf_lr.per_seed[seed=42].y_pred"
+   ],
+   "labels_source": "results/splits.json test_indices + data/Phishing_Email.csv (direct rebuild, cross-checked against load_splits)",
+   "status": "computed",
+   "audit_file_bootstrap": {
+    "observed_diff": 0.001738995634517515,
+    "bootstrap_mean_diff": 0.0016943179117296296,
+    "ci_low": -0.007308732979241494,
+    "ci_high": 0.010673651987914073,
+    "frac_diff_le_0": 0.3519,
+    "degenerate_resamples": 0,
+    "n_resamples": 10000,
+    "seed": 42
+   },
+   "exact_reproduction": {
+    "ci_low_abs_diff": 0.0,
+    "ci_high_abs_diff": 0.0,
+    "observed_diff_abs_diff": 0.0,
+    "reproduces_audit_exactly": true
+   },
+   "mcnemar_matches_audit_file": true,
+   "mcnemar_p_value_stored_in_baseline_results": 0.3491037299167903,
+   "independent_rng_agreement": {
+    "ci_low_abs_diff": 7.97884336358138e-05,
+    "ci_high_abs_diff": 5.6886189377011384e-05,
+    "agrees_within_mc_tolerance": true
+   },
+   "paper_quoted_ci_points": [
+    -0.73,
+    1.07
+   ],
+   "paper_quote_matches_recomputed": true
+  },
+  {
+   "id": "distilbert_seed42_vs_roberta",
+   "model_a_reference": "roberta_eval",
+   "seed_a": 42,
+   "model_b_comparator": "distilbert",
+   "seed_b": 42,
+   "direction": "precision(distilbert, seed 42) minus precision(roberta_eval, seed 42)",
+   "n": 3495,
+   "positive_class": "label 1 = phishing",
+   "precision_a": 0.9690036900369003,
+   "precision_b": 0.9868012422360248,
+   "observed_diff_b_minus_a": 0.01779755219912449,
+   "bootstrap_exact_scheme": {
+    "observed_diff": 0.01779755219912449,
+    "bootstrap_mean_diff": 0.017798583681764683,
+    "ci_low": 0.00962229316877257,
+    "ci_high": 0.026360373780666944,
+    "frac_diff_le_0": 0.0,
+    "degenerate_resamples": 0,
+    "n_resamples": 10000,
+    "seed": 42,
+    "rng_kind": "legacy"
+   },
+   "bootstrap_independent_rng": {
+    "observed_diff": 0.01779755219912449,
+    "bootstrap_mean_diff": 0.01787134579880922,
+    "ci_low": 0.009684560692679187,
+    "ci_high": 0.026556354473029672,
+    "frac_diff_le_0": 0.0,
+    "degenerate_resamples": 0,
+    "n_resamples": 10000,
+    "seed": 42,
+    "rng_kind": "independent"
+   },
+   "ci_excludes_0_exact": true,
+   "mcnemar_recomputed_independent": {
+    "b": 32,
+    "c": 49,
+    "statistic": 3.1604938271604937,
+    "p_value": 0.07544035962680037
+   },
+   "prediction_files_used": [
+    "results/baselines/baseline_results.json models.roberta_eval.per_seed[seed=42].y_pred",
+    "results/baselines/baseline_results.json models.distilbert.per_seed[seed=42].y_pred"
+   ],
+   "labels_source": "results/splits.json test_indices + data/Phishing_Email.csv (direct rebuild, cross-checked against load_splits)",
+   "status": "computed",
+   "audit_file_bootstrap": {
+    "observed_diff": 0.01779755219912449,
+    "bootstrap_mean_diff": 0.017798583681764683,
+    "ci_low": 0.00962229316877257,
+    "ci_high": 0.026360373780666944,
+    "frac_diff_le_0": 0.0,
+    "degenerate_resamples": 0,
+    "n_resamples": 10000,
+    "seed": 42
+   },
+   "exact_reproduction": {
+    "ci_low_abs_diff": 0.0,
+    "ci_high_abs_diff": 0.0,
+    "observed_diff_abs_diff": 0.0,
+    "reproduces_audit_exactly": true
+   },
+   "mcnemar_matches_audit_file": true,
+   "mcnemar_p_value_stored_in_baseline_results": 0.07544035962680037,
+   "independent_rng_agreement": {
+    "ci_low_abs_diff": 6.226752390661727e-05,
+    "ci_high_abs_diff": 0.00019598069236272803,
+    "agrees_within_mc_tolerance": true
+   },
+   "paper_quoted_ci_points": [
+    0.96,
+    2.64
+   ],
+   "paper_quote_matches_recomputed": true
+  },
+  {
+   "id": "bilstm_vs_roberta",
+   "model_a_reference": "roberta_eval",
+   "seed_a": 42,
+   "model_b_comparator": "bilstm",
+   "seed_b": 42,
+   "direction": "precision(bilstm, seed 42) minus precision(roberta_eval, seed 42)",
+   "n": 3495,
+   "positive_class": "label 1 = phishing",
+   "precision_a": 0.9690036900369003,
+   "precision_b": 0.9702290076335878,
+   "observed_diff_b_minus_a": 0.0012253175966874252,
+   "bootstrap_exact_scheme": {
+    "observed_diff": 0.0012253175966874252,
+    "bootstrap_mean_diff": 0.001195890889407053,
+    "ci_low": -0.008806157822441887,
+    "ci_high": 0.01125171953001491,
+    "frac_diff_le_0": 0.4147,
+    "degenerate_resamples": 0,
+    "n_resamples": 10000,
+    "seed": 42,
+    "rng_kind": "legacy"
+   },
+   "bootstrap_independent_rng": {
+    "observed_diff": 0.0012253175966874252,
+    "bootstrap_mean_diff": 0.0012662460198322903,
+    "ci_low": -0.008937989874105151,
+    "ci_high": 0.01157764591974994,
+    "frac_diff_le_0": 0.408,
+    "degenerate_resamples": 0,
+    "n_resamples": 10000,
+    "seed": 42,
+    "rng_kind": "independent"
+   },
+   "ci_excludes_0_exact": false,
+   "mcnemar_recomputed_independent": {
+    "b": 32,
+    "c": 71,
+    "statistic": 14.019417475728156,
+    "p_value": 0.00018093252456122036
+   },
+   "prediction_files_used": [
+    "results/baselines/baseline_results.json models.roberta_eval.per_seed[seed=42].y_pred",
+    "results/baselines/baseline_results.json models.bilstm.per_seed[seed=42].y_pred"
+   ],
+   "labels_source": "results/splits.json test_indices + data/Phishing_Email.csv (direct rebuild, cross-checked against load_splits)",
+   "status": "computed",
+   "audit_file_bootstrap": {
+    "observed_diff": 0.0012253175966874252,
+    "bootstrap_mean_diff": 0.001195890889407053,
+    "ci_low": -0.008806157822441887,
+    "ci_high": 0.01125171953001491,
+    "frac_diff_le_0": 0.4147,
+    "degenerate_resamples": 0,
+    "n_resamples": 10000,
+    "seed": 42
+   },
+   "exact_reproduction": {
+    "ci_low_abs_diff": 0.0,
+    "ci_high_abs_diff": 0.0,
+    "observed_diff_abs_diff": 0.0,
+    "reproduces_audit_exactly": true
+   },
+   "mcnemar_matches_audit_file": true,
+   "mcnemar_p_value_stored_in_baseline_results": 0.00018093252456122036,
+   "independent_rng_agreement": {
+    "ci_low_abs_diff": 0.00013183205166326407,
+    "ci_high_abs_diff": 0.00032592638973502966,
+    "agrees_within_mc_tolerance": true
+   }
+  },
+  {
+   "id": "cnn_vs_roberta",
+   "model_a_reference": "roberta_eval",
+   "seed_a": 42,
+   "model_b_comparator": "cnn",
+   "seed_b": 42,
+   "direction": "precision(cnn, seed 42) minus precision(roberta_eval, seed 42)",
+   "n": 3495,
+   "positive_class": "label 1 = phishing",
+   "precision_a": 0.9690036900369003,
+   "precision_b": 0.9732006125574273,
+   "observed_diff_b_minus_a": 0.004196922520526947,
+   "bootstrap_exact_scheme": {
+    "observed_diff": 0.004196922520526947,
+    "bootstrap_mean_diff": 0.004122604754441353,
+    "ci_low": -0.005239009579001458,
+    "ci_high": 0.013451129821227994,
+    "frac_diff_le_0": 0.1951,
+    "degenerate_resamples": 0,
+    "n_resamples": 10000,
+    "seed": 42,
+    "rng_kind": "legacy"
+   },
+   "bootstrap_independent_rng": {
+    "observed_diff": 0.004196922520526947,
+    "bootstrap_mean_diff": 0.004258483692277651,
+    "ci_low": -0.005213853870656568,
+    "ci_high": 0.013637115337745294,
+    "frac_diff_le_0": 0.1895,
+    "degenerate_resamples": 0,
+    "n_resamples": 10000,
+    "seed": 42,
+    "rng_kind": "independent"
+   },
+   "ci_excludes_0_exact": false,
+   "mcnemar_recomputed_independent": {
+    "b": 31,
+    "c": 66,
+    "statistic": 11.917525773195877,
+    "p_value": 0.0005560828940536131
+   },
+   "prediction_files_used": [
+    "results/baselines/baseline_results.json models.roberta_eval.per_seed[seed=42].y_pred",
+    "results/baselines/baseline_results.json models.cnn.per_seed[seed=42].y_pred"
+   ],
+   "labels_source": "results/splits.json test_indices + data/Phishing_Email.csv (direct rebuild, cross-checked against load_splits)",
+   "status": "computed",
+   "audit_file_bootstrap": {
+    "observed_diff": 0.004196922520526947,
+    "bootstrap_mean_diff": 0.004122604754441353,
+    "ci_low": -0.005239009579001458,
+    "ci_high": 0.013451129821227994,
+    "frac_diff_le_0": 0.1951,
+    "degenerate_resamples": 0,
+    "n_resamples": 10000,
+    "seed": 42
+   },
+   "exact_reproduction": {
+    "ci_low_abs_diff": 0.0,
+    "ci_high_abs_diff": 0.0,
+    "observed_diff_abs_diff": 0.0,
+    "reproduces_audit_exactly": true
+   },
+   "mcnemar_matches_audit_file": true,
+   "mcnemar_p_value_stored_in_baseline_results": 0.0005560828940536131,
+   "independent_rng_agreement": {
+    "ci_low_abs_diff": 2.515570834489035e-05,
+    "ci_high_abs_diff": 0.00018598551651729904,
+    "agrees_within_mc_tolerance": true
+   }
+  },
+  {
+   "id": "tfidf_svm_vs_bilstm",
+   "model_a_reference": "bilstm",
+   "seed_a": 42,
+   "model_b_comparator": "tfidf_svm",
+   "seed_b": 42,
+   "direction": "precision(tfidf_svm, seed 42) minus precision(bilstm, seed 42)",
+   "n": 3495,
+   "positive_class": "label 1 = phishing",
+   "precision_a": 0.9702290076335878,
+   "precision_b": 0.981941309255079,
+   "observed_diff_b_minus_a": 0.011712301621491283,
+   "bootstrap_exact_scheme": {
+    "observed_diff": 0.011712301621491283,
+    "bootstrap_mean_diff": 0.011727902837826034,
+    "ci_low": 0.002964621054846858,
+    "ci_high": 0.02060419010467453,
+    "frac_diff_le_0": 0.0048,
+    "degenerate_resamples": 0,
+    "n_resamples": 10000,
+    "seed": 42,
+    "rng_kind": "legacy"
+   },
+   "bootstrap_independent_rng": {
+    "observed_diff": 0.011712301621491283,
+    "bootstrap_mean_diff": 0.011699138262680306,
+    "ci_low": 0.0027900050956359947,
+    "ci_high": 0.02056728154693353,
+    "frac_diff_le_0": 0.0052,
+    "degenerate_resamples": 0,
+    "n_resamples": 10000,
+    "seed": 42,
+    "rng_kind": "independent"
+   },
+   "ci_excludes_0_exact": true,
+   "mcnemar_recomputed_independent": {
+    "b": 65,
+    "c": 16,
+    "statistic": 28.444444444444443,
+    "p_value": 9.64260673022825e-08
+   },
+   "prediction_files_used": [
+    "results/baselines/baseline_results.json models.bilstm.per_seed[seed=42].y_pred",
+    "results/baselines/baseline_results.json models.tfidf_svm.per_seed[seed=42].y_pred"
+   ],
+   "labels_source": "results/splits.json test_indices + data/Phishing_Email.csv (direct rebuild, cross-checked against load_splits)",
+   "status": "computed",
+   "audit_file_bootstrap": {
+    "observed_diff": 0.011712301621491283,
+    "bootstrap_mean_diff": 0.011727902837826034,
+    "ci_low": 0.002964621054846858,
+    "ci_high": 0.02060419010467453,
+    "frac_diff_le_0": 0.0048,
+    "degenerate_resamples": 0,
+    "n_resamples": 10000,
+    "seed": 42
+   },
+   "exact_reproduction": {
+    "ci_low_abs_diff": 0.0,
+    "ci_high_abs_diff": 0.0,
+    "observed_diff_abs_diff": 0.0,
+    "reproduces_audit_exactly": true
+   },
+   "mcnemar_matches_audit_file": true,
+   "mcnemar_p_value_stored_in_baseline_results": null,
+   "independent_rng_agreement": {
+    "ci_low_abs_diff": 0.00017461595921086344,
+    "ci_high_abs_diff": 3.690855774100138e-05,
+    "agrees_within_mc_tolerance": true
+   },
+   "paper_quoted_ci_points": [
+    0.3,
+    2.06
+   ],
+   "paper_quote_matches_recomputed": true
+  },
+  {
+   "id": "tfidf_lr_seed1_vs_roberta",
+   "model_a_reference": "roberta_eval",
+   "seed_a": 42,
+   "model_b_comparator": "tfidf_lr",
+   "seed_b": 1,
+   "direction": "precision(tfidf_lr, seed 1) minus precision(roberta_eval, seed 42)",
+   "n": 3495,
+   "positive_class": "label 1 = phishing",
+   "precision_a": 0.9690036900369003,
+   "precision_b": 0.970193740685544,
+   "observed_diff_b_minus_a": 0.0011900506486436369,
+   "bootstrap_exact_scheme": {
+    "observed_diff": 0.0011900506486436369,
+    "bootstrap_mean_diff": 0.0011570469390725638,
+    "ci_low": -0.00820302987204428,
+    "ci_high": 0.010523605867298494,
+    "frac_diff_le_0": 0.4117,
+    "degenerate_resamples": 0,
+    "n_resamples": 10000,
+    "seed": 42,
+    "rng_kind": "legacy"
+   },
+   "bootstrap_independent_rng": {
+    "observed_diff": 0.0011900506486436369,
+    "bootstrap_mean_diff": 0.0011950606806797883,
+    "ci_low": -0.008083372377728024,
+    "ci_high": 0.010452813361233939,
+    "frac_diff_le_0": 0.4053,
+    "degenerate_resamples": 0,
+    "n_resamples": 10000,
+    "seed": 42,
+    "rng_kind": "independent"
+   },
+   "ci_excludes_0_exact": false,
+   "mcnemar_recomputed_independent": {
+    "b": 32,
+    "c": 41,
+    "statistic": 0.8767123287671232,
+    "p_value": 0.3491037299167903
+   },
+   "prediction_files_used": [
+    "results/baselines/baseline_results.json models.roberta_eval.per_seed[seed=42].y_pred",
+    "results/baselines/baseline_results.json models.tfidf_lr.per_seed[seed=1].y_pred"
+   ],
+   "labels_source": "results/splits.json test_indices + data/Phishing_Email.csv (direct rebuild, cross-checked against load_splits)",
+   "status": "computed",
+   "audit_file_bootstrap": {
+    "observed_diff": 0.0011900506486436369,
+    "bootstrap_mean_diff": 0.0011570469390725638,
+    "ci_low": -0.00820302987204428,
+    "ci_high": 0.010523605867298494,
+    "frac_diff_le_0": 0.4117,
+    "degenerate_resamples": 0,
+    "n_resamples": 10000,
+    "seed": 42
+   },
+   "exact_reproduction": {
+    "ci_low_abs_diff": 0.0,
+    "ci_high_abs_diff": 0.0,
+    "observed_diff_abs_diff": 0.0,
+    "reproduces_audit_exactly": true
+   },
+   "mcnemar_matches_audit_file": true,
+   "mcnemar_p_value_stored_in_baseline_results": 0.3491037299167903,
+   "independent_rng_agreement": {
+    "ci_low_abs_diff": 0.00011965749431625504,
+    "ci_high_abs_diff": 7.079250606455492e-05,
+    "agrees_within_mc_tolerance": true
+   }
+  },
+  {
+   "id": "distilbert_seed42_vs_tfidf_svm_seed42",
+   "model_a_reference": "tfidf_svm",
+   "seed_a": 42,
+   "model_b_comparator": "distilbert",
+   "seed_b": 42,
+   "direction": "precision(distilbert, seed 42) minus precision(tfidf_svm, seed 42)",
+   "n": 3495,
+   "positive_class": "label 1 = phishing",
+   "precision_a": 0.981941309255079,
+   "precision_b": 0.9868012422360248,
+   "observed_diff_b_minus_a": 0.00485993298094578,
+   "bootstrap_exact_scheme": {
+    "observed_diff": 0.00485993298094578,
+    "bootstrap_mean_diff": 0.004874789954531596,
+    "ci_low": -0.0018743143871789575,
+    "ci_high": 0.01178713177253035,
+    "frac_diff_le_0": 0.0764,
+    "degenerate_resamples": 0,
+    "n_resamples": 10000,
+    "seed": 42,
+    "rng_kind": "legacy"
+   },
+   "bootstrap_independent_rng": {
+    "observed_diff": 0.00485993298094578,
+    "bootstrap_mean_diff": 0.004905961516296626,
+    "ci_low": -0.0018559512392167716,
+    "ci_high": 0.011780846458625928,
+    "frac_diff_le_0": 0.0743,
+    "degenerate_resamples": 0,
+    "n_resamples": 10000,
+    "seed": 42,
+    "rng_kind": "independent"
+   },
+   "ci_excludes_0_exact": false,
+   "mcnemar_recomputed_independent": {
+    "b": 26,
+    "c": 53,
+    "statistic": 8.556962025316455,
+    "p_value": 0.003442033333573635
+   },
+   "prediction_files_used": [
+    "results/baselines/baseline_results.json models.tfidf_svm.per_seed[seed=42].y_pred",
+    "results/baselines/baseline_results.json models.distilbert.per_seed[seed=42].y_pred"
+   ],
+   "labels_source": "results/splits.json test_indices + data/Phishing_Email.csv (direct rebuild, cross-checked against load_splits)",
+   "status": "computed",
+   "audit_file_bootstrap": null,
+   "exact_reproduction": null,
+   "mcnemar_matches_audit_file": null,
+   "mcnemar_p_value_stored_in_baseline_results": null,
+   "note": "NEW comparison computed in this Stage C run; absent from results/paper_audit/bootstrap_precision_results.json.",
+   "independent_rng_agreement": {
+    "ci_low_abs_diff": 1.836314796218588e-05,
+    "ci_high_abs_diff": 6.2853139044215245e-06,
+    "agrees_within_mc_tolerance": true
+   }
+  }
+ ],
+ "caveat_seed42_vs_3seed_mean": "RoBERTa ran once (seed 42). DistilBERT / TF-IDF+SVC / TF-IDF+LR / BiLSTM paper headline precisions are 3-seed means. Every CI here is a seed-42 paired comparison only; it is NOT a CI on a 3-seed-mean difference, and no paired CI on 3-seed-mean precision differences exists because RoBERTa has no second seed.",
+ "mcnemar_note": "McNemar p-values are recomputed here for the inventory only. McNemar tests paired classification errors; it is never used as evidence about a precision difference."
+}

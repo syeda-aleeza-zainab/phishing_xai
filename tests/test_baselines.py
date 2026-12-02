@@ -316,8 +316,24 @@ def test_mean_std():
 
 
 def _mock_summary(roberta_prec, simple_prec, p_value, ci_low, ci_high,
-                  roberta_f1=0.9800, simple_f1=0.9750, simple_recall=0.95):
-    """Mocked aggregate summary in the shape build_verdict expects."""
+                  roberta_f1=0.9800, simple_f1=0.9750, simple_recall=0.95,
+                  diff_ci_low=None, diff_ci_high=None):
+    """Mocked aggregate summary in the shape build_verdict expects.
+
+    ``diff_ci_low`` / ``diff_ci_high`` are the paired bootstrap 95% CI on
+    the precision difference, in points, RoBERTa-minus-simple direction —
+    the ONLY basis for a precision-significance claim since the 2026-12-03
+    fix (D1). ``p_value`` is kept in the mock (McNemar is still stored in
+    real comparisons) but must never decide the verdict.
+    """
+    comp = {
+        "mcnemar_vs_roberta": {"b": 5, "c": 4, "p_value": p_value},
+        "bootstrap_f1_ci": {"f1": simple_f1, "ci_low": 0.90, "ci_high": 0.99},
+        "bootstrap_precision_ci": {"precision": simple_prec, "ci_low": ci_low, "ci_high": ci_high},
+    }
+    if diff_ci_low is not None and diff_ci_high is not None:
+        comp["paired_bootstrap_precision_diff_ci"] = {"ci_low": diff_ci_low,
+                                                      "ci_high": diff_ci_high}
     return {
         "models": {
             "tfidf_lr": {"precision": {"mean": simple_prec, "std": 0.01},
@@ -331,34 +347,37 @@ def _mock_summary(roberta_prec, simple_prec, p_value, ci_low, ci_high,
                              "latency_cpu_ms_median": {"mean": 25.0}},
         },
         "comparisons_vs_roberta": {
-            "tfidf_lr": {
-                "mcnemar_vs_roberta": {"b": 5, "c": 4, "p_value": p_value},
-                "bootstrap_f1_ci": {"f1": simple_f1, "ci_low": 0.90, "ci_high": 0.99},
-                "bootstrap_precision_ci": {"precision": simple_prec, "ci_low": ci_low, "ci_high": ci_high},
-            }
+            "tfidf_lr": comp,
         },
     }
 
 
 def test_verdict_no_significant_gain_branch():
-    """Within 1 precision point, overlapping precision CI, p > 0.05 -> complexity NOT justified."""
+    """Within 1 precision point, overlapping precision CI, paired diff CI
+    including zero -> complexity NOT justified. (McNemar p is stored but
+    no longer part of the rule.)"""
     summary = _mock_summary(roberta_prec=0.9800, simple_prec=0.9750, p_value=0.30,
-                            ci_low=0.9600, ci_high=0.9900)
+                            ci_low=0.9600, ci_high=0.9900,
+                            diff_ci_low=-1.07, diff_ci_high=0.73)
     verdict = build_verdict(summary)
     assert "no statistically significant precision gain" in verdict
     assert "NOT justified by accuracy alone" in verdict
     assert "XAI/multimodal layer" in verdict
+    assert "McNemar" not in verdict
 
 
 def test_verdict_significant_gain_branch():
-    """Large precision gap with small p -> significant precision gain, quantified with ratios."""
+    """Large precision gap with a paired diff CI excluding zero above ->
+    significant precision gain, quantified with ratios."""
     summary = _mock_summary(roberta_prec=0.9900, simple_prec=0.9000, p_value=0.001,
-                            ci_low=0.8800, ci_high=0.9200)
+                            ci_low=0.8800, ci_high=0.9200,
+                            diff_ci_low=5.0, diff_ci_high=12.0)
     verdict = build_verdict(summary)
     assert "significant precision gain of 9.00 points" in verdict
     assert "25.0x latency" in verdict
     assert "125000.0x parameters" in verdict
     assert "F1 gap" in verdict  # F1 branch kept as a secondary statement
+    assert "McNemar" not in verdict
 
 
 def test_verdict_negative_gap_branch():
@@ -369,24 +388,45 @@ def test_verdict_negative_gap_branch():
     assert "below the best simple baseline by 1.30 precision points" in verdict
     assert "significant precision gain" not in verdict
     assert "NOT justified by a precision gain" in verdict
+    assert "McNemar" not in verdict
 
 
 def test_verdict_positive_gap_nonsignificant_neutral():
-    """Positive gap with McNemar p = 0.625 -> neutral wording, never 'significant gain'."""
+    """Positive gap with a paired diff CI including zero -> neutral wording,
+    never 'significant gain', whatever the McNemar p-value is."""
     summary = _mock_summary(roberta_prec=1.0000, simple_prec=0.9412, p_value=0.625,
-                            ci_low=0.9300, ci_high=0.9600)
+                            ci_low=0.9300, ci_high=0.9600,
+                            diff_ci_low=-1.0, diff_ci_high=12.0)
     verdict = build_verdict(summary)
     assert "no statistically significant difference" in verdict
     assert "significant precision gain" not in verdict
+    assert "McNemar" not in verdict
 
 
-def test_verdict_p_exactly_boundary_not_significant():
-    """McNemar p exactly 0.05 is NOT < 0.05, so a positive gap is not a significant gain."""
-    summary = _mock_summary(roberta_prec=0.9900, simple_prec=0.9400, p_value=0.05,
+def test_verdict_small_mcnemar_p_ci_including_zero_not_significant():
+    """D1: a SMALL McNemar p-value with a paired bootstrap CI including
+    zero is NOT a significant precision gain. McNemar tests paired
+    classification errors, never precision; only the paired CI decides."""
+    summary = _mock_summary(roberta_prec=0.9900, simple_prec=0.9400, p_value=0.001,
+                            ci_low=0.9300, ci_high=0.9500,
+                            diff_ci_low=-1.0, diff_ci_high=12.0)
+    verdict = build_verdict(summary)
+    assert "significant precision gain" not in verdict
+    assert "no statistically significant difference" in verdict
+    assert "McNemar" not in verdict
+
+
+def test_verdict_positive_gap_without_diff_ci_is_unmeasured():
+    """D1: a positive gap with NO paired bootstrap CI is unmeasured, never
+    'significant gain' and never 'no significant difference' — even with a
+    small McNemar p-value stored."""
+    summary = _mock_summary(roberta_prec=0.9900, simple_prec=0.9400, p_value=0.001,
                             ci_low=0.9300, ci_high=0.9500)
     verdict = build_verdict(summary)
     assert "significant precision gain" not in verdict
-    assert "no statistically significant difference" in verdict
+    assert "no statistically significant difference" not in verdict
+    assert "unmeasured" in verdict
+    assert "McNemar" not in verdict
 
 
 def test_verdict_not_run_yet():

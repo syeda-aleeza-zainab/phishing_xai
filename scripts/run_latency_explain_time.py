@@ -41,6 +41,7 @@ if str(REPO_ROOT / "src") not in sys.path:
     sys.path.insert(0, str(REPO_ROOT / "src"))
 
 from phishing_xai.baselines import (  # noqa: E402
+    BaselineScorer,
     build_distilbert_wrapper,
     explain_word_scores,
     load_baseline_model,
@@ -263,11 +264,30 @@ def main(argv: Optional[List[str]] = None) -> int:
             results["explanation_seconds_per_email"]["roberta_lita"] = {
                 "status": "NOT RUN YET", "reason": "No CUDA device in this environment.",
             }
-        bilstm_scorer = load_scorer("bilstm", checkpoint=args.bilstm_checkpoint)
-        results["explanation_seconds_per_email"]["bilstm_lita_ig"] = time_explanations(
-            bilstm_scorer, explain_items,
-            lime_samples=args.lime_samples, seed=args.seed,
-        )
+        # BiLSTM explanation time: load the SAVED tuned artefact only.
+        # load_baseline_model raises FileNotFoundError for a missing
+        # artefact (and ValueError for a non-artefact file, e.g. a
+        # RoBERTa .pt), so a missing checkpoint records NOT RUN YET
+        # here exactly as in the latency section above — it must NEVER
+        # fall through to the load_scorer bilstm path, which would
+        # silently fit a fresh 3-epoch BiLSTM on the real train split
+        # (baselines.py load_scorer) and time explanations on that
+        # refit instead of the tuned model. load_baseline_model
+        # returns a BaselineModel; BaselineScorer is the same wrapper
+        # load_scorer applies internally, so explain_word_scores
+        # still takes its BiLSTM (lime_ig) branch.
+        try:
+            bilstm_model = load_baseline_model(args.bilstm_checkpoint)
+            bilstm_scorer = BaselineScorer(bilstm_model)
+            results["explanation_seconds_per_email"]["bilstm_lita_ig"] = time_explanations(
+                bilstm_scorer, explain_items,
+                lime_samples=args.lime_samples, seed=args.seed,
+            )
+        except Exception as exc:  # noqa: BLE001 — artefact missing/unreadable
+            logger.warning(f"BiLSTM explanation timing NOT RUN YET: {exc}")
+            results["explanation_seconds_per_email"]["bilstm_lita_ig"] = {
+                "status": "NOT RUN YET", "reason": str(exc),
+            }
         # DistilBERT LITA (LIME + Transformers-Interpret / Captum) via the
         # DistilBertScorer: explain_word_scores takes the LITA branch for
         # it, exactly as for RoBERTa.

@@ -92,7 +92,7 @@ Confusion on the 96 test emails, weighted: `[[48, 0], [1, 47]]` (no false positi
 
 - End-to-end LITA overlays for a PDF or QR winning part: the overlay helpers are unit-tested and the 6 samples have explained images, but no run has produced a PDF or QR winning part yet.
 - Robustness (truncation / URL / typo perturbations): HAS run (rerun round 2026-11-19, `results/RESULTS.md` §8; DistilBERT added 2026-11-20, worst F1 drop 0.51 points). Out-of-distribution test: HAS run for all five models (2026-11-20, see §3.5).
-- RoBERTa random-search hyperparameter tuning: DID run in Stage B (10 trials, best batch 8 / lr 1e-5 / epochs 3, val F1 0.9807) — the earlier line in this note saying tuning did not run was wrong; see `results/RESULTS.md` §3.
+- RoBERTa random-search hyperparameter tuning: DID run in Stage B (10 trials, best batch 8 / lr 1e-5 / epochs 3, val F1 0.9807) — the earlier line in this note saying tuning did not run was wrong; see `results/RESULTS.md` §3. (Batch 8 re-verified 2026-12-02 against the out-of-repo staging copy of `stage_b/tuning/results.json`; the tuning file is not in this repo, so batch 8 is not re-derivable from the repo alone.)
 - Explanation time per email: HAS been measured (rerun round 2026-11-19): RoBERTa LITA median 30.87 s/email, BiLSTM LITA-IG median 1.87 s/email; DistilBERT LITA median 15.69 s/email (2026-11-20); see `results/RESULTS.md` §10.
 
 ### 3.5 Out-of-distribution evaluation (2026-11-20, COMPLETED)

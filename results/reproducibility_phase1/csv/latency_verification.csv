@@ -1,0 +1,17 @@
+model,device,median_ms,mean_ms,n_timed,batch_size,warmup,gpu_model,source_file,status,note
+roberta,gpu,15.4957,18.584,200,1,5,Tesla T4,results/rerun_latency/latency_explain_time.json,verified_prior,canonical; second session 17.8335 ms
+roberta,cpu,242.4985,282.532,200,1,5,Tesla T4 host,results/rerun_latency/latency_explain_time.json,verified_prior,canonical; second session 234.5846 ms; host CPU model not recorded
+roberta,gpu,17.8335,20.813,200,1,5,Tesla T4,results/distilbert/latency/latency_explain_time.json,verified_prior,"second session, 20 Nov"
+roberta,cpu,234.5846,272.742,200,1,5,Tesla T4 host,results/distilbert/latency/latency_explain_time.json,verified_prior,"second session, 20 Nov"
+distilbert,gpu,9.0738,9.0506,200,1,5,Tesla T4,results/distilbert/latency/latency_explain_time.json,verified_prior,canonical; training-driver 3-seed mean 9.5675 ms
+distilbert,cpu,118.6152,101.4731,200,1,5,Tesla T4 host,results/distilbert/latency/latency_explain_time.json,verified_prior,canonical; driver ~9.55 ms figure is WITHDRAWN (GPU mislabelled CPU)
+bilstm,gpu,8.3735,7.7632,200,1,5,Tesla T4,results/rerun_latency/latency_explain_time.json,verified_prior,canonical; second session 8.2185 ms
+bilstm,cpu,19.8976,16.9228,200,1,5,Tesla T4 host,results/rerun_latency/latency_explain_time.json,verified_prior,canonical; second session 18.1831 ms; ladder 8.31 ms is WITHDRAWN
+bilstm,gpu,8.2185,7.8185,200,1,5,Tesla T4,results/distilbert/latency/latency_explain_time.json,verified_prior,"second session, 20 Nov"
+bilstm,cpu,18.1831,15.2489,200,1,5,Tesla T4 host,results/distilbert/latency/latency_explain_time.json,verified_prior,"second session, 20 Nov"
+tfidf_lr,cpu,1.0893,1.2068,200,1,5,n/a (sklearn CPU-only),results/robustness_rerun/baseline_results.json,verified_prior,ladder 3-seed medians 1.0597/0.9864/1.2063 ms
+tfidf_svm,cpu,8.4692,10.2736,200,1,5,n/a (sklearn CPU-only),results/robustness_rerun/baseline_results.json,verified_prior,ladder 3-seed medians 8.0335/8.8326/7.4679 ms
+cnn,cpu,1.6478,2.7088,200,1,5,not evidenced,results/robustness_rerun/baseline_results.json,WITHDRAWN,"timed on CUDA, mislabelled CPU (see cnn_latency_provenance_audit.md)"
+cnn,gpu,1.333,1.3439,200,1,5,not evidenced,results/robustness_rerun/baseline_results.json,UNVERIFIED,ran on GPU but no torch.cuda.synchronize()
+cnn,cpu,1.4208,2.5454,200,1,5,not evidenced,results/baselines/baseline_results.json,WITHDRAWN,"ladder run, same defect as robustness value"
+cnn,gpu,1.2333,1.2613,200,1,5,not evidenced,results/baselines/baseline_results.json,UNVERIFIED,"ladder run, no synchronisation"

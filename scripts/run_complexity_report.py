@@ -75,6 +75,33 @@ def _mean_std_str(entry: Any) -> str:
     return f"{mean:.4f} +/- {std:.4f}"
 
 
+def _paired_diff_ci_points(audit: Optional[Dict[str, Any]], comparator: str,
+                           reference: str = "roberta_eval") -> Optional[Dict[str, float]]:
+    """Paired bootstrap 95% CI on a precision difference, in points.
+
+    Reads ``results/paper_audit/bootstrap_precision_results.json`` (paired
+    bootstrap, 10,000 resamples, seed 42, n=3,495). The audit stores the CI
+    on (comparator minus reference) as proportions; this returns it in the
+    opposite direction (reference minus comparator), in percentage points —
+    the same direction as ``build_verdict``'s gap (RoBERTa minus best
+    model). Returns None when the audit file or the comparison is absent;
+    the caller then records the CI as missing and never claims precision
+    significance. (Mirrors ``run_system_complexity_report.py::
+    _paired_diff_ci_points`` with ``invert=True``.)
+    """
+    if not isinstance(audit, dict):
+        return None
+    for comp in audit.get("comparisons", []) or []:
+        if (comp.get("model_b_comparator") == comparator
+                and comp.get("model_a_reference") == reference):
+            boot = comp.get("bootstrap") or {}
+            lo, hi = boot.get("ci_low"), boot.get("ci_high")
+            if lo is None or hi is None:
+                return None
+            return {"ci_low": -hi * 100.0, "ci_high": -lo * 100.0}
+    return None
+
+
 def build_verdict(summary: Dict[str, Any]) -> str:
     """Rule-based verdict paragraph, written by code from executed numbers.
 
@@ -82,14 +109,39 @@ def build_verdict(summary: Dict[str, Any]) -> str:
     phishing-class PRECISION gain, with the F1-based branch logic kept as a
     secondary statement.
 
-    * If the best simple baseline (highest precision subject to recall >= 0.85)
-      is within 1.0 PRECISION point of RoBERTa, its bootstrap precision CI
-      overlaps RoBERTa's precision, and McNemar p > 0.05 -> the transformer
-      gives no statistically significant precision gain; complexity is NOT
-      justified by accuracy alone, and its value lies in the XAI / multimodal
-      layer.
-    * Otherwise -> the transformer gives a significant precision gain of X
-      points at Yx latency and Zx parameters (with the F1 gap as secondary).
+    Precision significance rests ONLY on the paired bootstrap 95% CI on the
+    precision difference (fixed 2026-12-03; McNemar tests paired
+    classification ERRORS, never precision, so a McNemar p-value is recorded
+    for error comparisons only and never decides whether a precision
+    difference is significant — the old rule called a positive gap
+    "significant" when McNemar p < 0.05 and required p > 0.05 for a
+    no-difference pass). The paired CI is read from the comparison entry as
+    ``paired_bootstrap_precision_diff_ci`` (``{"ci_low", "ci_high"}``, in
+    precision points, RoBERTa-minus-comparator direction — the same
+    direction as the gap); the caller attaches it when the paper audit
+    (``results/paper_audit/bootstrap_precision_results.json``) is available
+    (see ``main`` below and ``scripts/run_system_complexity_report.py::
+    text_only_verdict``). Without that CI, no precision-significance claim
+    is made at all: a positive gap is reported as unmeasured, never as a
+    "significant gain", and a no-difference pass requires the CI to include
+    zero. This mirrors ``run_system_complexity_report.py::_check_set``.
+
+    * "No significant gain" pass: the best other model (highest precision
+      subject to recall >= 0.85) is within 1.0 PRECISION point of RoBERTa,
+      its bootstrap precision CI overlaps RoBERTa's precision, AND the
+      paired bootstrap CI on the precision difference includes zero.
+    * "Significant gain": a POSITIVE precision gap AND the paired bootstrap
+      CI on the difference excludes zero on the positive side.
+    * Otherwise: a negative gap is reported as the Transformer being below
+      the best other model (never a "gain"); a positive gap whose paired CI
+      includes zero is reported neutrally as no statistically significant
+      difference; a positive gap with no paired CI is reported as
+      unmeasured, with no significance claim.
+
+    The best other model is selected from every non-RoBERTa model, so it
+    may be a transformer (DistilBERT) rather than a simple baseline; the
+    verdict then names it as the highest-precision model instead of calling
+    it a simple baseline.
 
     ``summary`` maps model name -> aggregate dict as produced by
     ``aggregate_seed_results`` plus ``comparisons_vs_roberta`` entries.
@@ -123,35 +175,42 @@ def build_verdict(summary: Dict[str, Any]) -> str:
     gap_points = (roberta_prec - best_prec) * 100.0
     comparisons = summary.get("comparisons_vs_roberta", {})
     comp = comparisons.get(best_simple, {}) if isinstance(comparisons, dict) else {}
-    mcnemar = comp.get("mcnemar_vs_roberta", {}) if isinstance(comp, dict) else {}
-    p_value = mcnemar.get("p_value") if isinstance(mcnemar, dict) else None
     ci_prec = comp.get("bootstrap_precision_ci", {}) if isinstance(comp, dict) else {}
     ci_low, ci_high = ci_prec.get("ci_low"), ci_prec.get("ci_high")
     ci_overlaps = (
         ci_low is not None and ci_high is not None and ci_low <= roberta_prec <= ci_high
     )
+    # Paired bootstrap CI on the precision difference, in points and in the
+    # same direction as the gap (RoBERTa minus best model). The ONLY basis
+    # for a precision-significance claim; None means unmeasured.
+    diff_ci = comp.get("paired_bootstrap_precision_diff_ci") if isinstance(comp, dict) else None
+    if isinstance(diff_ci, dict):
+        diff_lo, diff_hi = diff_ci.get("ci_low"), diff_ci.get("ci_high")
+    else:
+        diff_lo, diff_hi = None, None
+    diff_includes_zero = (
+        diff_lo is not None and diff_hi is not None and diff_lo <= 0 <= diff_hi
+    )
+    diff_excludes_zero_positive = diff_lo is not None and diff_lo > 0
+    if diff_lo is not None and diff_hi is not None:
+        diff_text = (
+            f"paired bootstrap 95% CI on the RoBERTa minus {best_simple} "
+            f"precision difference [{diff_lo:.2f}, {diff_hi:.2f}] points"
+        )
+    else:
+        diff_text = ("paired bootstrap 95% CI on the precision difference "
+                     "unavailable")
     f1_gap = (
         f" (F1 gap: {(roberta_f1 - best_f1) * 100.0:.2f} points, RoBERTa {roberta_f1:.4f} vs {best_simple} {best_f1:.4f})"
         if roberta_f1 is not None and best_f1 is not None else ""
     )
-    if gap_points <= 1.0 and ci_overlaps and p_value is not None and p_value > 0.05:
-        return (
-            f"Verdict (precision-first): the best simple baseline ({best_simple}, "
-            f"precision {best_prec:.4f}, recall {selection.get('recall'):.4f}) is within "
-            f"{gap_points:.2f} precision points of RoBERTa (precision {roberta_prec:.4f}), "
-            f"its 95% bootstrap precision CI [{ci_low:.4f}, {ci_high:.4f}] overlaps RoBERTa, "
-            f"and McNemar's test gives p = {p_value:.4f} (> 0.05). Transformer gives no "
-            "statistically significant precision gain on this dataset, so its complexity "
-            "is NOT justified by accuracy alone. Value lies in the XAI/multimodal layer: "
-            "LIME / Integrated Gradients / LITA explanations and image/PDF/QR handling "
-            f"that the simple baselines do not provide.{f1_gap}"
-        )
-    # Significant-gain branch: "significant" means a POSITIVE precision gap
-    # AND McNemar p < 0.05. A negative gap or a non-significant gap must never
-    # be called a significant gain (fixed 2026-11-19: the old code labelled a
-    # -1.30-point gap "significant" because p <= 0.05 or a non-overlapping CI
-    # alone triggered it, and labelled a +5.88-point gap with p = 0.625
-    # "significant" on the gap size alone).
+    # The comparator is the highest-precision non-RoBERTa model; it is a
+    # simple baseline for TF-IDF/BiLSTM/CNN, but DistilBERT is a
+    # transformer, so it must never be called a simple baseline.
+    best_desc = (
+        "highest-precision model (a transformer, not a simple baseline)"
+        if best_simple == "distilbert" else "best simple baseline"
+    )
     roberta_lat = _latency_of(models.get("roberta_eval", {}))
     simple_lat = _latency_of(models.get(best_simple, {}))
     latency_ratio = f"{roberta_lat / simple_lat:.1f}x" if roberta_lat and simple_lat else "unknown"
@@ -161,34 +220,64 @@ def build_verdict(summary: Dict[str, Any]) -> str:
         f"{roberta_params / simple_params:.1f}x"
         if roberta_params and simple_params else "unknown"
     )
-    p_text = f"McNemar p = {p_value:.4f}" if p_value is not None else "McNemar p unavailable"
-    if gap_points > 0 and p_value is not None and p_value < 0.05:
+    # No-difference pass: gap <= 1.0pt, CI overlap, AND the paired
+    # bootstrap CI on the difference includes zero. A McNemar p-value
+    # never substitutes for the paired CI.
+    if gap_points <= 1.0 and ci_overlaps and diff_includes_zero:
+        return (
+            f"Verdict (precision-first): the {best_desc} ({best_simple}, "
+            f"precision {best_prec:.4f}, recall {selection.get('recall'):.4f}) is within "
+            f"{gap_points:.2f} precision points of RoBERTa (precision {roberta_prec:.4f}), "
+            f"its 95% bootstrap precision CI [{ci_low:.4f}, {ci_high:.4f}] overlaps RoBERTa, "
+            f"and the {diff_text} includes zero. Transformer gives no "
+            "statistically significant precision gain on this dataset, so its complexity "
+            "is NOT justified by accuracy alone. Value lies in the XAI/multimodal layer: "
+            "LIME / Integrated Gradients / LITA explanations and image/PDF/QR handling "
+            f"that the simple baselines do not provide.{f1_gap}"
+        )
+    # Significant-gain branch: "significant" means a POSITIVE precision gap
+    # AND the paired bootstrap CI on the difference excludes zero on the
+    # positive side. A negative gap or a gap whose paired CI includes zero
+    # (or is missing) must never be called a significant gain.
+    if gap_points > 0 and diff_excludes_zero_positive:
         return (
             f"Verdict (precision-first): Transformer gives a significant precision gain of "
-            f"{gap_points:.2f} points (RoBERTa {roberta_prec:.4f} vs best simple baseline "
-            f"{best_simple} {best_prec:.4f}; {p_text}) at {latency_ratio} latency and "
+            f"{gap_points:.2f} points (RoBERTa {roberta_prec:.4f} vs {best_desc} "
+            f"{best_simple} {best_prec:.4f}; {diff_text}, which excludes zero) at {latency_ratio} latency and "
             f"{param_ratio} parameters.{f1_gap} Whether that gain justifies the complexity "
             "depends on the deployment budget: if latency and model size allow it, RoBERTa "
             "is the precision choice; otherwise the simple baseline is the pragmatic "
             "deployment model."
         )
     if gap_points < 0:
+        excludes = (
+            ", which excludes zero"
+            if diff_lo is not None and diff_hi is not None and (diff_lo > 0 or diff_hi < 0)
+            else (", which includes zero" if diff_includes_zero else "")
+        )
         return (
-            f"Verdict (precision-first): Transformer is below the best simple baseline by "
+            f"Verdict (precision-first): Transformer is below the {best_desc} by "
             f"{abs(gap_points):.2f} precision points (RoBERTa {roberta_prec:.4f} vs "
-            f"{best_simple} {best_prec:.4f}; {p_text}) at {latency_ratio} latency and "
+            f"{best_simple} {best_prec:.4f}; {diff_text}{excludes}) at {latency_ratio} latency and "
             f"{param_ratio} parameters.{f1_gap} Its complexity is NOT justified by a precision "
             "gain on this dataset; value lies in the XAI/multimodal layer: LIME / Integrated "
             "Gradients / LITA explanations and image/PDF/QR handling that the simple "
             "baselines do not provide."
         )
+    if diff_includes_zero:
+        return (
+            f"Verdict (precision-first): no statistically significant difference in precision "
+            f"(gap {gap_points:.2f} points, RoBERTa {roberta_prec:.4f} vs {best_desc} "
+            f"{best_simple} {best_prec:.4f}; {diff_text}, which includes zero) "
+            f"at {latency_ratio} latency and {param_ratio} parameters.{f1_gap} The measured "
+            "difference does not support a significance claim, so the Transformer's complexity "
+            "is not justified by accuracy on this dataset; value lies in the XAI/multimodal layer."
+        )
     return (
-        f"Verdict (precision-first): no statistically significant difference in precision "
-        f"(gap {gap_points:.2f} points, RoBERTa {roberta_prec:.4f} vs best simple baseline "
-        f"{best_simple} {best_prec:.4f}; {p_text}) at {latency_ratio} latency and "
-        f"{param_ratio} parameters.{f1_gap} The measured difference does not support a "
-        "significance claim, so the Transformer's complexity is not justified by accuracy "
-        "on this dataset; value lies in the XAI/multimodal layer."
+        f"Verdict (precision-first): the significance of the precision difference on the "
+        f"text test set is unmeasured (gap {gap_points:.2f} points, RoBERTa {roberta_prec:.4f} "
+        f"vs {best_desc} {best_simple} {best_prec:.4f}; {diff_text}) at {latency_ratio} "
+        f"latency and {param_ratio} parameters.{f1_gap} No significance claim is made."
     )
 
 
@@ -468,6 +557,25 @@ def main(argv: Optional[List[str]] = None) -> int:
         },
         "comparisons_vs_roberta": baseline_results.get("comparisons_vs_roberta", {}),
     }
+    # Paired bootstrap CIs on the precision difference (points, RoBERTa-
+    # minus-comparator), the ONLY basis for a precision-significance claim
+    # in build_verdict. Read from the paper audit when present; when the
+    # audit file is absent or unreadable the verdict makes no significance
+    # claim instead of substituting a McNemar p-value.
+    audit_path = results_dir / "paper_audit" / "bootstrap_precision_results.json"
+    if audit_path.exists():
+        try:
+            audit = load_json(audit_path)
+        except Exception as exc:  # noqa: BLE001 - verdict must still render
+            logger.warning(f"Could not read paired bootstrap audit at {audit_path} ({exc}); "
+                           "verdict will make no precision-significance claim.")
+            audit = None
+        if audit is not None:
+            for name, comp in summary["comparisons_vs_roberta"].items():
+                if isinstance(comp, dict):
+                    ci = _paired_diff_ci_points(audit, name)
+                    if ci is not None:
+                        comp["paired_bootstrap_precision_diff_ci"] = ci
     verdict = build_verdict(summary)
     recommended = recommended_deployment_model(summary)
     plot1 = plot_f1_vs_latency(rows, out_dir / "complexity_f1_vs_latency.png")

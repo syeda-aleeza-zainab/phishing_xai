@@ -146,6 +146,30 @@ _BILSTM_TOPS = {
 }
 
 
+def _audit_results(lr_ci=(-0.0073, 0.0107), lstm_ci=(-0.0088, 0.0113),
+                   svc_ci=(0.0044, 0.0217)):
+    """Synthetic paper-audit bootstrap file: paired CIs on the precision
+    difference (comparator minus RoBERTa, proportions, seed 42, n=3,495).
+    Defaults are the real audit values, rounded."""
+    def _comp(cid, model, lo, hi):
+        return {"id": cid, "model_a_reference": "roberta_eval", "seed_a": 42,
+                "model_b_comparator": model, "seed_b": 42, "n": 3495,
+                "bootstrap": {"ci_low": lo, "ci_high": hi,
+                              "n_resamples": 10000, "seed": 42}}
+    return {"n_test": 3495, "n_resamples": 10000, "seed": 42,
+            "comparisons": [_comp("tfidf_lr_seed42_vs_roberta", "tfidf_lr", *lr_ci),
+                            _comp("bilstm_vs_roberta", "bilstm", *lstm_ci),
+                            _comp("tfidf_svm_vs_roberta", "tfidf_svm", *svc_ci),
+                            # SVC-minus-BiLSTM paired CI (stored direction:
+                            # comparator tfidf_svm minus reference bilstm),
+                            # real audit values [+0.30, +2.06] points.
+                            {"id": "tfidf_svm_vs_bilstm", "model_a_reference": "bilstm",
+                             "seed_a": 42, "model_b_comparator": "tfidf_svm", "seed_b": 42,
+                             "n": 3495,
+                             "bootstrap": {"ci_low": 0.00296, "ci_high": 0.02060,
+                                           "n_resamples": 10000, "seed": 42}}]}
+
+
 def _write(path: Path, data) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(data), encoding="utf-8")
@@ -155,6 +179,8 @@ def _write_all_inputs(results: Path, **overrides) -> None:
     """Write the full synthetic input set; overrides replace single files."""
     _write(results / "baselines" / "baseline_results.json",
            overrides.get("baseline_results", _baseline_results()))
+    _write(results / "paper_audit" / "bootstrap_precision_results.json",
+           overrides.get("audit_results", _audit_results()))
     _write(results / "multimodal_eval" / "multimodal_eval.json",
            overrides.get("mm_roberta", _mm_eval(0.945, "roberta")))
     _write(results / "bilstm" / "multimodal_eval.json",
@@ -186,8 +212,25 @@ def test_all_inputs_present(tmp_path):
     assert "below the best simple baseline" in md
     assert "TF-IDF+SVC" in report["verdict"]
     assert "GPU latency multiple: NOT MEASURED" in report["verdict"]
-    # The older LR-based verdict is kept for traceability.
-    assert "not statistically justified" in report["verdict_vs_tfidf_lr"]
+    assert "paired bootstrap 95% CI on the SVC minus RoBERTa precision difference" in report["verdict"]
+    # D3 (fixed 2026-12-03): the BiLSTM tail cites the paired bootstrap CI
+    # on the SVC-minus-BiLSTM precision difference, never a McNemar p-value.
+    assert "paired bootstrap 95% CI on the SVC minus BiLSTM precision difference [0.30, 2.06] points" in report["verdict"]
+    assert "McNemar p = " not in report["verdict"]
+    # D2 (fixed 2026-12-03): the text-only verdict is regenerated from the
+    # fixed build_verdict — bootstrap-based, never McNemar-based.
+    assert report["text_only_verdict"] is not None
+    assert "McNemar" not in report["text_only_verdict"]
+    assert "paired bootstrap 95% CI" in report["text_only_verdict"]
+    # D6(b) (fixed 2026-12-03): the explanation-coverage sentence covers
+    # DistilBERT LITA as well.
+    assert "covers RoBERTa LITA and BiLSTM LITA-IG only" not in md
+    assert "covers RoBERTa, BiLSTM and DistilBERT LITA" in md
+    # The older LR-based verdict is kept for traceability. It is neutral
+    # now, not the old Branch-1 "not statistically justified" verdict:
+    # that branch needs a paired bootstrap CI on the precision difference
+    # on BOTH sets, and none exists for the multimodal set.
+    assert "no statistically significant difference" in report["verdict_vs_tfidf_lr"]
     assert "tfidf_lr" in report["verdict_vs_tfidf_lr"]
     assert "Recommended deployment model:" in md
     assert "tfidf_svm" in report["recommended_deployment_model"]  # highest precision, recall >= 0.85
@@ -204,8 +247,19 @@ def test_all_inputs_present(tmp_path):
     assert report["agreement"]["bilstm_method"] == "bilstm"
 
 
-def test_no_significant_gain_names_s1(tmp_path):
-    """(b) S1 within 1.0pt + overlapping CI + p>0.05 on both sets -> names S1 (LR verdict)."""
+def test_no_significant_gain_is_neutral_without_mm_diff_ci(tmp_path):
+    """(b) S1 within 1.0pt + overlapping CI + paired diff CI including 0 on
+    the text set -> neutral, NOT the old Branch-1 verdict.
+
+    The old Branch-1 verdict ("The Transformer is not statistically
+    justified by accuracy on this data", naming S1 as the recommended
+    lightweight deployment) required a pass on BOTH sets. Under the
+    corrected rule (2026-12-02) a pass needs a paired bootstrap CI on
+    the precision difference including zero, and no such CI exists for
+    the multimodal set, so Branch 1 cannot trigger; the verdict is the
+    neutral text-set wording instead. (Formerly
+    test_no_significant_gain_names_s1.)
+    """
     results = tmp_path / "results"
     _write_all_inputs(results)
     rc = main(["--results_dir", str(results)])
@@ -213,10 +267,12 @@ def test_no_significant_gain_names_s1(tmp_path):
     md = (results / "system_complexity_report.md").read_text(encoding="utf-8")
     report = json.loads((results / "system_complexity_report.json").read_text(encoding="utf-8"))
     verdict = report["verdict_vs_tfidf_lr"]
-    assert "The Transformer is not statistically justified by accuracy on this data" in verdict
+    assert "no statistically significant difference" in verdict
     assert "tfidf_lr" in verdict
-    assert "recommended lightweight deployment" in verdict
-    assert "The Transformer is not statistically justified by accuracy on this data" in md
+    assert "paired bootstrap 95% CI" in verdict
+    assert "The Transformer is not statistically justified by accuracy on this data" not in verdict
+    assert "recommended lightweight deployment" not in verdict
+    assert "no statistically significant difference" in md
 
 
 def test_significant_gain_reports_size_and_cost(tmp_path):
@@ -226,7 +282,13 @@ def test_significant_gain_reports_size_and_cost(tmp_path):
         s1_prec=0.90, s4_prec=0.99, s1_p=0.001, s1_ci=(0.88, 0.92),
         s2_prec=0.89, s2_p=0.001, s2_ci=(0.87, 0.91),
         mm_s1_prec=0.80, mm_s1_p=0.001, mm_s1_ci=(0.78, 0.82),
-        s0_prec=0.90, s0_p=0.001, s0_ci=(0.88, 0.92)))
+        s0_prec=0.90, s0_p=0.001, s0_ci=(0.88, 0.92)),
+        # Paired CIs must agree with the fixture's gaps: RoBERTa above
+        # every simple baseline, so every stored (comparator-minus-
+        # RoBERTa) CI lies entirely below zero.
+        audit_results=_audit_results(lr_ci=(-0.12, -0.06),
+                                     lstm_ci=(-0.12, -0.06),
+                                     svc_ci=(-0.12, -0.06)))
     rc = main(["--results_dir", str(results)])
     assert rc == 0
     verdict = json.loads((results / "system_complexity_report.json").read_text(encoding="utf-8"))["verdict"]
@@ -277,9 +339,10 @@ def test_mm_only_significant_gain_no_text_s4(tmp_path):
 
     Regression: the gain branch used to format the text-set RoBERTa precision
     even when the multimodal set triggered it (TypeError on None).
-    Rule change 2026-11-19: a positive gap with NO McNemar p stored must NOT
-    be called a "significant precision gain" (significance needs gap > 0 AND
-    p < 0.05); the verdict is neutral instead.
+    Rule change 2026-12-02: a positive gap with NO paired bootstrap CI on
+    the precision difference must NOT be called a "significant precision
+    gain", and "no statistically significant difference" is itself an
+    unmeasured claim without that CI — the verdict is undecided instead.
     """
     results = tmp_path / "results"
     _write(results / "multimodal_eval" / "multimodal_eval.json", _mm_eval(1.0, "roberta"))
@@ -289,10 +352,8 @@ def test_mm_only_significant_gain_no_text_s4(tmp_path):
     # verdict carries the multimodal-only logic.
     verdict = json.loads((results / "system_complexity_report.json").read_text(encoding="utf-8"))["verdict_vs_tfidf_lr"]
     assert "significant precision gain" not in verdict
-    assert "no statistically significant difference" in verdict
-    assert "multimodal held-out set" in verdict
-    assert "6.00 points" in verdict  # (1.00 - 0.94) * 100, S1 baselines block vs S4 d_weighted
-    assert "McNemar p unavailable" in verdict
+    assert NOT_RUN in verdict
+    assert "paired bootstrap CI on precision difference missing" in verdict
 
 
 def test_untrained_fallback_mm_never_drives_verdict(tmp_path):
@@ -308,63 +369,103 @@ def test_untrained_fallback_mm_never_drives_verdict(tmp_path):
     assert "UNTRAINED FALLBACK" in verdict
 
 
-# --- Verdict wording rules (fixed 2026-11-19) --------------------------------
-# "Significant gain" requires a POSITIVE precision gap AND McNemar p < 0.05.
-# A negative gap is "below the baseline"; a positive non-significant gap is
-# neutral ("no statistically significant difference"); p exactly 0.05 is not
-# significant. Direct unit tests on build_system_verdict / _check_set.
+# --- Verdict wording rules (fixed 2026-12-02) --------------------------------
+# "Significant gain" requires a POSITIVE precision gap AND the paired
+# bootstrap CI on the precision difference excluding zero on the positive
+# side. McNemar p-values test paired classification errors only and never
+# decide a precision claim; a positive gap with a CI including zero (or no
+# CI at all) is neutral/undecided, never "significant gain". A negative gap
+# is "below the baseline". Direct unit tests on build_system_verdict /
+# _check_set. (The 2026-11-19 rule — gap > 0 AND McNemar p < 0.05 — was
+# the same conflation the paper audit corrected.)
 
 def _verdict_rows(s1_prec, s2_prec, s4_prec, s1_p, s2_p,
-                 s1_ci=(0.960, 0.985), s2_ci=(0.955, 0.980)):
-    """Minimal rows in the shape build_system_verdict reads."""
-    def _row(model, prec, p, ci, lat=2.0, params=500_000):
+                 s1_ci=(0.960, 0.985), s2_ci=(0.955, 0.980),
+                 s1_diff_ci=None, s2_diff_ci=None):
+    """Minimal rows in the shape build_system_verdict reads.
+
+    ``s1_diff_ci`` / ``s2_diff_ci`` are paired bootstrap CIs on the
+    precision difference, in points, RoBERTa-minus-model direction
+    (the same direction as the gap).
+    """
+    def _row(model, prec, p, ci, diff_ci, lat=2.0, params=500_000):
         return {"model": model, "system": model, "precision": {"mean": prec},
                 "recall": {"mean": 0.93}, "latency_cpu_ms": {"mean": lat},
                 "params": params, "precision_ci": {"ci_low": ci[0], "ci_high": ci[1]},
-                "mcnemar_p_vs_roberta": p}
+                "mcnemar_p_vs_roberta": p,
+                "precision_diff_ci_vs_roberta": diff_ci}
     return [
-        _row("tfidf_lr", s1_prec, s1_p, s1_ci),
-        _row("bilstm", s2_prec, s2_p, s2_ci, lat=15.0, params=5_000_000),
-        _row("roberta_eval", s4_prec, None, (0.960, 0.985), lat=50.0,
+        _row("tfidf_lr", s1_prec, s1_p, s1_ci, s1_diff_ci),
+        _row("bilstm", s2_prec, s2_p, s2_ci, s2_diff_ci, lat=15.0, params=5_000_000),
+        _row("roberta_eval", s4_prec, None, (0.960, 0.985), None, lat=50.0,
              params=125_000_000),
     ]
 
 
 def _verdict_mm(s1_prec, s2_prec, s4_prec, s1_p, s2_p,
-                s1_ci=(0.930, 0.960), s2_ci=(0.930, 0.960)):
+                s1_ci=(0.930, 0.960), s2_ci=(0.930, 0.960),
+                s1_diff_ci=None, s2_diff_ci=None):
     """Minimal multimodal dict in the shape build_system_verdict reads."""
-    def _entry(prec, p, ci):
+    def _entry(prec, p, ci, diff_ci):
         return {"precision": prec, "mcnemar_p_vs_roberta": p,
-                "bootstrap_ci_low": ci[0], "bootstrap_ci_high": ci[1]}
-    return {"S1": _entry(s1_prec, s1_p, s1_ci),
-            "S2": _entry(s2_prec, s2_p, s2_ci),
+                "bootstrap_ci_low": ci[0], "bootstrap_ci_high": ci[1],
+                "mm_precision_diff_ci": diff_ci}
+    return {"S1": _entry(s1_prec, s1_p, s1_ci, s1_diff_ci),
+            "S2": _entry(s2_prec, s2_p, s2_ci, s2_diff_ci),
             "S4": {"precision": s4_prec}}
 
 
-def test_check_set_significant_needs_positive_gap_and_small_p():
-    """_check_set: significant only when gap > 0 AND p < 0.05."""
+def test_check_set_significant_needs_positive_gap_and_excluding_ci():
+    """_check_set: significant only when gap > 0 AND the paired bootstrap
+    CI on the precision difference excludes zero above. McNemar p never
+    decides it: a small p with a CI including zero is not significant,
+    and a missing CI is never significant."""
     check_set = run_system_complexity_report._check_set
     ci = {"ci_low": 0.90, "ci_high": 0.99}
-    assert check_set(0.90, 0.99, ci, 0.001)["significant"] is True   # +9.0pt, p<0.05
-    assert check_set(0.94, 1.00, ci, 0.625)["significant"] is False  # +6.0pt, p>=0.05
-    assert check_set(0.982, 0.969, ci, 0.001)["significant"] is False  # -1.3pt, p<0.05
-    assert check_set(0.94, 0.99, ci, 0.05)["significant"] is False   # p exactly 0.05
-    assert check_set(0.94, 0.99, ci, None)["significant"] is False   # p missing
+    assert check_set(0.90, 0.99, ci, 0.001,
+                     {"ci_low": 5.0, "ci_high": 12.0})["significant"] is True  # +9.0pt, CI excludes 0
+    assert check_set(0.90, 0.99, ci, 0.001,
+                     {"ci_low": -1.0, "ci_high": 12.0})["significant"] is False  # small p, CI includes 0
+    assert check_set(0.90, 0.99, ci, 0.001)["significant"] is False  # CI missing
+    assert check_set(0.982, 0.969, ci, 0.001,
+                     {"ci_low": -2.17, "ci_high": -0.44})["significant"] is False  # -1.3pt, CI below 0
+    assert check_set(0.94, 0.99, ci, 0.05,
+                     {"ci_low": -1.0, "ci_high": 12.0})["significant"] is False  # p exactly 0.05, CI includes 0
+    assert check_set(0.94, 0.99, ci, None,
+                     {"ci_low": -1.0, "ci_high": 12.0})["significant"] is False  # p missing, CI includes 0
+
+
+def test_check_set_passes_needs_diff_ci_including_zero():
+    """_check_set: a no-difference pass needs gap <= 1.0pt, CI overlap,
+    AND the paired bootstrap CI on the difference including zero.
+    McNemar p > 0.05 no longer substitutes for the CI."""
+    check_set = run_system_complexity_report._check_set
+    ci = {"ci_low": 0.960, "ci_high": 0.985}
+    assert check_set(0.970, 0.975, ci, 0.40,
+                     {"ci_low": -1.07, "ci_high": 0.73})["passes"] is True
+    assert check_set(0.970, 0.975, ci, 0.40)["passes"] is False  # CI missing
+    assert check_set(0.970, 0.975, ci, 0.40,
+                     {"ci_low": 0.44, "ci_high": 2.17})["passes"] is False  # CI excludes 0
 
 
 def test_system_verdict_positive_significant_gain():
-    """Positive gap + p < 0.05 -> 'significant precision gain' with the size."""
-    rows = _verdict_rows(0.90, 0.92, 0.99, 0.001, 0.001)
+    """Positive gap + paired CI excluding zero -> 'significant precision gain' with the size."""
+    rows = _verdict_rows(0.90, 0.92, 0.99, 0.001, 0.001,
+                         s1_diff_ci={"ci_low": 5.0, "ci_high": 12.0},
+                         s2_diff_ci={"ci_low": 4.0, "ci_high": 10.0})
     mm = _verdict_mm(0.95, 0.96, 0.99, 0.001, 0.002)
     verdict = run_system_complexity_report.build_system_verdict(rows, mm)
     assert "significant precision gain of 9.00 points" in verdict
     assert "text test set" in verdict
+    assert "paired bootstrap 95% CI" in verdict
 
 
 def test_system_verdict_positive_nonsignificant_neutral():
-    """Positive gap + p = 0.625 -> neutral wording, never 'significant gain'."""
+    """Positive gap + paired CI including zero -> neutral wording, never 'significant gain'."""
     rows = _verdict_rows(0.9412, 0.95, 1.00, 0.625, 0.50,
-                         s1_ci=(0.930, 0.960), s2_ci=(0.930, 0.960))
+                         s1_ci=(0.930, 0.960), s2_ci=(0.930, 0.960),
+                         s1_diff_ci={"ci_low": -1.0, "ci_high": 12.0},
+                         s2_diff_ci={"ci_low": -1.0, "ci_high": 11.0})
     mm = _verdict_mm(0.9412, 0.95, 1.00, 0.625, 0.50)
     verdict = run_system_complexity_report.build_system_verdict(rows, mm)
     assert "significant precision gain" not in verdict
@@ -375,7 +476,9 @@ def test_system_verdict_positive_nonsignificant_neutral():
 def test_system_verdict_negative_gap_below_baseline():
     """RoBERTa below the simple baselines -> 'below the baseline by X points'."""
     rows = _verdict_rows(0.9820, 0.9719, 0.9690, 0.253, 0.0002,
-                         s1_ci=(0.9746, 0.9889), s2_ci=(0.9613, 0.9789))
+                         s1_ci=(0.9746, 0.9889), s2_ci=(0.9613, 0.9789),
+                         s1_diff_ci={"ci_low": -2.17, "ci_high": -0.44},
+                         s2_diff_ci={"ci_low": -1.13, "ci_high": 0.88})
     mm = _verdict_mm(0.9412, 1.00, 1.00, 0.625, 1.00)
     verdict = run_system_complexity_report.build_system_verdict(rows, mm)
     assert "significant precision gain" not in verdict
@@ -383,9 +486,13 @@ def test_system_verdict_negative_gap_below_baseline():
     assert "text test set" in verdict
 
 
-def test_system_verdict_p_exactly_boundary_not_significant():
-    """McNemar p exactly 0.05 is NOT < 0.05 -> neutral, never 'significant gain'."""
-    rows = _verdict_rows(0.94, 0.95, 0.99, 0.05, 0.10)
+def test_system_verdict_diff_ci_including_zero_is_neutral():
+    """Paired CI including zero -> neutral, never 'significant gain',
+    whatever the McNemar p-value is (the old p = 0.05 boundary case is
+    superseded: p no longer decides precision significance at all)."""
+    rows = _verdict_rows(0.94, 0.95, 0.99, 0.05, 0.10,
+                         s1_diff_ci={"ci_low": -1.0, "ci_high": 12.0},
+                         s2_diff_ci={"ci_low": -1.0, "ci_high": 11.0})
     mm = _verdict_mm(0.96, 0.97, 0.99, 0.20, 0.30)
     verdict = run_system_complexity_report.build_system_verdict(rows, mm)
     assert "significant precision gain" not in verdict
@@ -456,17 +563,29 @@ def _best_verdict_rows():
 
 
 def test_best_baseline_verdict_below_svc_with_explicit_multiples():
-    """RoBERTa 1.30 points below SVC (p=0.253): CPU multiple explicit,
-    GPU multiple NOT MEASURED, never fabricated."""
+    """RoBERTa 1.30 points below SVC (paired bootstrap CI [+0.44, +2.17]
+    on the SVC-minus-RoBERTa difference): CPU multiple explicit, GPU
+    multiple NOT MEASURED, never fabricated. The McNemar p-value is an
+    error comparison only and is no longer quoted as precision evidence;
+    the paired bootstrap CI is quoted instead — including in the BiLSTM
+    tail (D3, fixed 2026-12-03: the tail now cites the SVC-minus-BiLSTM
+    paired bootstrap CI [+0.30, +2.06], not McNemar p = 3.64e-08)."""
     rows = _best_verdict_rows()
     inputs = {"paired_mcnemar_seed42.json": {
         "pairs": {"tfidf_svm_vs_bilstm": {"b": 16, "c": 65,
                                           "p_exact_two_sided": 3.64e-08}}}}
     verdict, details = run_system_complexity_report.build_best_baseline_verdict(
-        rows, {}, inputs)
+        rows, {}, inputs, {"ci_low": 0.44, "ci_high": 2.17},
+        {"ci_low": 0.30, "ci_high": 2.06})
     assert "below the best simple baseline" in verdict
     assert "1.30 precision points" in verdict
-    assert "McNemar p = 0.2530" in verdict
+    assert "paired bootstrap 95% CI on the SVC minus RoBERTa precision difference [0.44, 2.17] points" in verdict
+    assert "McNemar p = 0.2530" not in verdict
+    assert "paired bootstrap 95% CI on the SVC minus BiLSTM precision difference [0.30, 2.06] points" in verdict
+    assert "McNemar p = 3.64e-08" not in verdict
+    assert "SVC is significantly better than BiLSTM" not in verdict
+    assert details["roberta_vs_svc"]["paired_bootstrap_ci_svc_minus_roberta_points"] == {"ci_low": 0.44, "ci_high": 2.17}
+    assert details["roberta_vs_svc"]["mcnemar_p_vs_svc"] == pytest.approx(0.2530, rel=1e-3)
     assert "28.6x CPU latency" in verdict  # 242.50 / 8.47
     assert "31.4x parameters" in verdict  # 124647170 / 3972261
     assert "GPU latency multiple: NOT MEASURED" in verdict
@@ -475,4 +594,59 @@ def test_best_baseline_verdict_below_svc_with_explicit_multiples():
     assert details["roberta_vs_svc"]["cpu_latency_multiple"] == pytest.approx(242.50 / 8.47, rel=1e-3)
     assert details["bilstm_vs_svc"]["cpu_latency_multiple"] == pytest.approx(19.90 / 8.47, rel=1e-3)
     assert details["bilstm_vs_svc"]["mcnemar_p_vs_svc"] == pytest.approx(3.64e-08, rel=1e-2)
-    assert "SVC is significantly better than BiLSTM" in verdict
+    assert details["bilstm_vs_svc"]["paired_bootstrap_ci_svc_minus_bilstm_points"] == {"ci_low": 0.30, "ci_high": 2.06}
+
+
+def test_best_baseline_verdict_tail_without_bilstm_diff_ci_is_unmeasured():
+    """D3: with no SVC-minus-BiLSTM paired bootstrap CI, the BiLSTM tail
+    says the precision significance is unmeasured instead of substituting
+    the McNemar p-value — even when the paired McNemar p is stored."""
+    rows = _best_verdict_rows()
+    inputs = {"paired_mcnemar_seed42.json": {
+        "pairs": {"tfidf_svm_vs_bilstm": {"b": 16, "c": 65,
+                                          "p_exact_two_sided": 3.64e-08}}}}
+    verdict, details = run_system_complexity_report.build_best_baseline_verdict(
+        rows, {}, inputs, {"ci_low": 0.44, "ci_high": 2.17})
+    assert "McNemar p = 3.64e-08" not in verdict
+    assert "paired bootstrap 95% CI on the SVC minus BiLSTM precision difference unavailable" in verdict
+    assert "unmeasured" in verdict
+    assert details["bilstm_vs_svc"]["paired_bootstrap_ci_svc_minus_bilstm_points"] is None
+    assert details["bilstm_vs_svc"]["mcnemar_p_vs_svc"] == pytest.approx(3.64e-08, rel=1e-2)
+
+
+def test_text_only_verdict_uses_bootstrap_not_mcnemar(tmp_path):
+    """D1/D2 end to end: the regenerated text-only verdict (via main())
+    cites the paired bootstrap CI and the correctly labelled comparator,
+    never a McNemar p-value. Synthetic inputs: best other model is
+    TF-IDF+SVC (0.982 > RoBERTa 0.975), gap -0.70 points, RoBERTa-minus-SVC
+    paired CI [-2.17, -0.44] points from the audit fixture."""
+    results = tmp_path / "results"
+    _write_all_inputs(results)
+    rc = main(["--results_dir", str(results)])
+    assert rc == 0
+    report = json.loads((results / "system_complexity_report.json").read_text(encoding="utf-8"))
+    tov = report["text_only_verdict"]
+    assert tov is not None
+    assert "McNemar" not in tov
+    assert "below the best simple baseline by 0.70 precision points" in tov
+    assert "paired bootstrap 95% CI on the RoBERTa minus tfidf_svm precision difference [-2.17, -0.44] points" in tov
+    assert "25.0x latency" in tov  # 50.0 ms / 2.0 ms (synthetic aggregates)
+
+
+def test_best_baseline_verdict_without_diff_ci_is_unmeasured():
+    """No paired bootstrap CI and a positive RoBERTa-minus-SVC gap -> the
+    headline verdict says the significance is unmeasured instead of
+    claiming 'no significant difference' or a gain, even with a McNemar
+    p-value stored."""
+    rows = _best_verdict_rows()
+    rows[2]["precision"] = {"mean": 0.9850}  # RoBERTa above SVC: gap +0.30
+    inputs = {"paired_mcnemar_seed42.json": {
+        "pairs": {"tfidf_svm_vs_bilstm": {"b": 16, "c": 65,
+                                          "p_exact_two_sided": 3.64e-08}}}}
+    verdict, details = run_system_complexity_report.build_best_baseline_verdict(
+        rows, {}, inputs)
+    assert "the significance of the precision difference" in verdict
+    assert "unmeasured" in verdict
+    assert "no statistically significant precision difference" not in verdict
+    assert "significant precision gain" not in verdict
+    assert details["roberta_vs_svc"]["paired_bootstrap_ci_svc_minus_roberta_points"] is None

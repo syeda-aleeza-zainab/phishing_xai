@@ -1,0 +1,22 @@
+........................................................................ [ 20%]
+........................................................................ [ 40%]
+..ss.................................................................... [ 61%]
+........................................................................ [ 81%]
+.................................................................        [100%]
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/fitz/__init__.py:17
+  /home/hatch/workspace/phishing_xai_impl/.venv/lib/python3.12/site-packages/fitz/__init__.py:17: FutureWarning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.
+    warnings.warn(
+
+tests/test_ood_eval.py::test_evaluate_set_smoke_with_tfidf_lr
+tests/test_ood_eval.py::test_evaluate_set_smoke_with_tfidf_lr
+  /home/hatch/workspace/phishing_xai_impl/.venv/lib/python3.12/site-packages/sklearn/metrics/_ranking.py:469: UndefinedMetricWarning: Only one class is present in y_true. ROC AUC score is not defined in that case.
+    warnings.warn(
+
+tests/test_ood_eval.py::test_evaluate_set_smoke_with_tfidf_lr
+tests/test_ood_eval.py::test_evaluate_set_smoke_with_tfidf_lr
+  /home/hatch/workspace/phishing_xai_impl/.venv/lib/python3.12/site-packages/sklearn/metrics/_ranking.py:1192: UserWarning: No positive class found in y_true, recall is set to one for all thresholds.
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+351 passed, 2 skipped, 5 warnings in 241.16s (0:04:01)

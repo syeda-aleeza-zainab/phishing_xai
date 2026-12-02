@@ -461,3 +461,213 @@ def test_predict_cli_default_model_is_roberta_missing_checkpoint_errors(tmp_path
         "--checkpoint", str(tmp_path / "missing.pt"),
     ])
     assert rc == 2
+
+
+# ---------------------------------------------------------------------------
+# (11) D7 / Phase 1 closure: run_latency_explain_time.py BiLSTM
+# explanation section must NEVER silently refit.
+#
+# Before the fix, the explanation section called
+# load_scorer("bilstm", checkpoint=...) with no existence check, and
+# load_scorer fits a fresh 3-epoch BiLSTM on the real train split when
+# the checkpoint is missing (or a RoBERTa .pt). The latency section of
+# the same script already used load_baseline_model, which raises
+# FileNotFoundError for a missing artefact and records NOT RUN YET.
+# The fix makes the explanation section do the same. These tests run
+# the script's main() hermetically: tiny synthetic frames via
+# monkeypatched loaders, no dataset, no GPU, no HF download, no
+# training — any fit attempt raises AssertionError.
+# ---------------------------------------------------------------------------
+def _latency_script_tiny_frames():
+    """Two-row frames for the monkeypatched load_splits / load_data."""
+    test = pd.DataFrame({
+        "clean_text": [
+            "verify your password now please",
+            "team meeting notes for tomorrow",
+        ],
+    })
+    full = pd.DataFrame({
+        "clean_text": [
+            "verify your password now please",
+            "team meeting notes for tomorrow",
+        ],
+        "label": [1, 0],
+    })
+    return test, full
+
+
+def _patch_latency_script_inputs(monkeypatch, stub_time_explanations=True):
+    """Monkeypatch the script's data loaders to tiny synthetic frames.
+
+    Returns (lat_mod, fit_calls, scorer_calls, explain_calls).
+    ``fit_calls`` records any call to the shared fit path
+    (load_splits / build_* in baselines) — it must stay empty.
+    With ``stub_time_explanations`` True, time_explanations is replaced
+    by a recording stub (no LIME run); with False the real function
+    runs, so a saved checkpoint is genuinely timed.
+    """
+    import scripts.run_latency_explain_time as lat_mod
+    import phishing_xai.baselines as bl
+
+    test_df, full_df = _latency_script_tiny_frames()
+    fit_calls = []
+    scorer_calls = []
+    explain_calls = []
+
+    def _boom_fit(*args, **kwargs):
+        fit_calls.append((args, kwargs))
+        raise AssertionError("training/fit path called — must never happen here")
+
+    monkeypatch.setattr(
+        lat_mod, "load_splits",
+        lambda *args, **kwargs: {"test": test_df},
+    )
+    monkeypatch.setattr(lat_mod, "load_data", lambda *args, **kwargs: full_df)
+    monkeypatch.setattr(
+        lat_mod, "deduplicate_data", lambda df, *args, **kwargs: df,
+    )
+    monkeypatch.setattr(
+        lat_mod, "load_json", lambda *args, **kwargs: {"test_indices": [0]},
+    )
+    # The shared fit path (what load_scorer falls through to) must
+    # never be touched, at module level or inside baselines.
+    monkeypatch.setattr(bl, "load_splits", _boom_fit)
+    monkeypatch.setattr(bl, "build_torch_baseline", _boom_fit)
+    monkeypatch.setattr(bl, "build_tfidf_lr", _boom_fit)
+    monkeypatch.setattr(bl, "build_tfidf_svm", _boom_fit)
+
+    def _fake_load_scorer(model, *args, **kwargs):
+        scorer_calls.append(model)
+        if model == "bilstm":
+            raise AssertionError(
+                "load_scorer('bilstm') called — the latency script must "
+                "use load_baseline_model for BiLSTM, never load_scorer"
+            )
+        raise FileNotFoundError(f"No checkpoint for {model} in this test.")
+
+    monkeypatch.setattr(lat_mod, "load_scorer", _fake_load_scorer)
+    monkeypatch.setattr(
+        lat_mod, "load_distilbert_model",
+        lambda *args, **kwargs: (_ for _ in ()).throw(
+            FileNotFoundError("No DistilBERT checkpoint in this test.")
+        ),
+    )
+    if stub_time_explanations:
+        def _fake_time_explanations(scorer, items, **kwargs):
+            explain_calls.append(scorer)
+            return {
+                "median": 0.5, "mean": 0.5, "std": 0.0, "n": len(items),
+                "per_email": [0.5] * len(items), "method": "lime_ig",
+                "lime_samples": kwargs.get("lime_samples", 0),
+                "email_ids": [item["id"] for item in items],
+            }
+
+        monkeypatch.setattr(lat_mod, "time_explanations", _fake_time_explanations)
+    return lat_mod, fit_calls, scorer_calls, explain_calls
+
+
+def test_latency_script_bilstm_explanation_missing_checkpoint_not_run_yet_no_fit(
+    monkeypatch, tmp_path,
+):
+    """Missing BiLSTM checkpoint -> bilstm_lita_ig NOT RUN YET, no training.
+
+    Fails on the pre-fix code: load_scorer("bilstm") would fit on the
+    train split (AssertionError from the monkeypatched fit path, caught
+    by the script's broad except into a generic "error" entry, so
+    bilstm_lita_ig would be absent instead of NOT RUN YET).
+    """
+    import scripts.run_latency_explain_time as lat_mod
+
+    lat_mod, fit_calls, scorer_calls, explain_calls = _patch_latency_script_inputs(
+        monkeypatch,
+    )
+    # The script-level load_baseline_model mirrors the real loader:
+    # missing artefact -> FileNotFoundError, never a fit.
+    monkeypatch.setattr(
+        lat_mod, "load_baseline_model",
+        lambda path, *args, **kwargs: (_ for _ in ()).throw(
+            FileNotFoundError(f"Baseline artefact not found: {path}")
+        ),
+    )
+    missing = tmp_path / "does_not_exist.pt"
+    rc = lat_mod.main([
+        "--roberta_checkpoint", str(tmp_path / "missing_roberta.pt"),
+        "--bilstm_checkpoint", str(missing),
+        "--distilbert_checkpoint", str(tmp_path / "missing_distilbert.pt"),
+        "--output_dir", str(tmp_path / "out"),
+        "--n_latency", "1", "--n_explain", "1", "--lime_samples", "20",
+    ])
+    assert rc == 0
+    out = json.loads(
+        (tmp_path / "out" / "latency_explain_time.json").read_text(encoding="utf-8")
+    )
+    entry = out["explanation_seconds_per_email"]["bilstm_lita_ig"]
+    assert entry["status"] == "NOT RUN YET"
+    assert "not found" in entry["reason"].lower()
+    assert "AssertionError" not in entry["reason"]
+    # The entry itself is recorded — not swallowed into a generic error.
+    assert "error" not in out["explanation_seconds_per_email"]
+    # Same handling as the latency section of the same script.
+    assert out["latency_ms_per_email"]["bilstm_cpu"]["status"] == "NOT RUN YET"
+    assert out["latency_ms_per_email"]["bilstm_gpu"]["status"] == "NOT RUN YET"
+    # No training happened anywhere: no fit call, no bilstm load_scorer
+    # call, and no explanation was timed (nothing to time).
+    assert fit_calls == []
+    assert "bilstm" not in scorer_calls
+    assert explain_calls == []
+
+
+def test_latency_script_bilstm_explanation_uses_saved_checkpoint_no_fit(
+    monkeypatch, tmp_path,
+):
+    """Saved BiLSTM artefact -> explanation timed via load_baseline_model.
+
+    Proves the fix still works when the checkpoint EXISTS: the artefact
+    is loaded (real load_baseline_model), wrapped as a BaselineScorer,
+    and timed (real time_explanations, lime_ig branch) — with no refit.
+    """
+    import scripts.run_latency_explain_time as lat_mod
+    from phishing_xai.baselines import (
+        build_torch_baseline,
+        save_baseline_model,
+        TorchTrainConfig,
+    )
+
+    # Tiny BiLSTM, built and saved BEFORE the fit path is monkeypatched
+    # to raise — this is fixture construction, not script behaviour.
+    frames = _tiny_frames()
+    model, _info = build_torch_baseline(
+        "bilstm",
+        frames["train"]["clean_text"].tolist(),
+        frames["train"]["label"].tolist(),
+        frames["val"]["clean_text"].tolist(),
+        frames["val"]["label"].tolist(),
+        config=TorchTrainConfig(epochs=1, emb_dim=16, hidden=16, layers=1,
+                                max_len=32, batch_size=4),
+        seed=42,
+    )
+    ckpt = tmp_path / "best_bilstm.pt"
+    save_baseline_model(model, ckpt)
+
+    lat_mod, fit_calls, scorer_calls, _explain_calls = _patch_latency_script_inputs(
+        monkeypatch, stub_time_explanations=False,
+    )
+    rc = lat_mod.main([
+        "--roberta_checkpoint", str(tmp_path / "missing_roberta.pt"),
+        "--bilstm_checkpoint", str(ckpt),
+        "--distilbert_checkpoint", str(tmp_path / "missing_distilbert.pt"),
+        "--output_dir", str(tmp_path / "out"),
+        "--n_latency", "1", "--n_explain", "1", "--lime_samples", "20",
+    ])
+    assert rc == 0
+    out = json.loads(
+        (tmp_path / "out" / "latency_explain_time.json").read_text(encoding="utf-8")
+    )
+    entry = out["explanation_seconds_per_email"]["bilstm_lita_ig"]
+    assert entry.get("status") != "NOT RUN YET"
+    assert entry["method"] == "lime_ig"
+    assert entry["n"] == 1
+    assert entry["median"] is not None
+    assert out["latency_ms_per_email"]["bilstm_cpu"]["status"] == "ok"
+    assert fit_calls == []
+    assert "bilstm" not in scorer_calls

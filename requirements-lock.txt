@@ -1,0 +1,156 @@
+# requirements-lock.txt — LOCAL / CPU lockfile (Phase 1 closure, Decision 7)
+#
+# Generated: 2026-12-03 PKT (2026-12-02 20:09 UTC), from the known-good local .venv
+#   (repo HEAD 6a23709, branch feature/multimodal-baselines) with:
+#     .venv/bin/python -m pip freeze > requirements-lock.txt
+# Environment: Python 3.12.3, CPU-only torch (torch==2.15.0+cpu, cuda.is_available() == False),
+#   transformers 5.23.0, scikit-learn 1.9.1, numpy 2.5.5, pytest 9.2.0, pandas 3.1.1.
+#   Verified pre-freeze: all expected versions matched, zero deviations.
+#
+# Install with --no-deps (every package is listed explicitly, so no transitive
+#   resolution is needed). NOTE: torch==2.15.0+cpu is published ONLY on the
+#   PyTorch CPU wheel index, NOT on PyPI — a plain install fails with
+#   "No matching distribution found for torch==2.15.0+cpu" (verified 2026-12-03).
+#   The --extra-index-url below is therefore REQUIRED, not optional:
+#     python3.12 -m venv <venv> && <venv>/bin/python -m pip install --upgrade pip
+#     <venv>/bin/python -m pip install --no-deps --extra-index-url https://download.pytorch.org/whl/cpu -r requirements-lock.txt
+#   (PyPI stays the primary index; the CPU index only supplies the +cpu torch
+#   wheel. Every other line is pinned exactly, so the extra index cannot move
+#   any other package.)
+#   NOTE (this machine): /tmp is a 512 MB tmpfs, and pip's install temp usage
+#   exceeds it — without TMPDIR the install fails with
+#   "OSError: [Errno 28] No space left on device" (verified 2026-12-03).
+#   On this machine prefix the install with e.g.
+#   TMPDIR=/home/hatch/workspace/.pip_tmp (any directory on the large disk).
+#   On a machine where /tmp is on the main disk this is not needed.
+#   A plain `pip install -r requirements-lock.txt` (with deps) must NOT be used:
+#   it would try to satisfy transformers-interpret's ipython pin (see below),
+#   which cannot be satisfied on Python 3.12.
+#
+# DO NOT install torch==2.15.0+cpu on Kaggle. It would replace Kaggle's CUDA
+#   torch build with a CPU build. The Kaggle environment is recorded separately
+#   in requirements-lock-kaggle.txt (frozen from a Kaggle session; NOT created
+#   here — future approved session only). Kaggle install path stays
+#   requirements-kaggle.txt (no torch line).
+#
+# transformers-interpret==0.10.0 is pinned and ipython is DELIBERATELY EXCLUDED.
+#   transformers-interpret 0.10.0 declares Requires-Dist: ipython (>=7.31.1,<8.0.0),
+#   but ipython 7.x does not support Python 3.12 and ipython 8+ violates the pin,
+#   so the limitation cannot be "fixed" — it is preserved as documented.
+#   transformers-interpret runs without ipython on every path used here
+#   (src/phishing_xai/explain.py falls back to Captum if it fails).
+#   Do NOT install ipython 7 (incompatible with Python 3.12) or ipython 8
+#   (violates the pin, untested combination) to silence pip check.
+#   Expected `pip check` output after install — exactly ONE finding, nothing else:
+#     transformers-interpret 0.10.0 requires ipython, which is not installed.
+#
+# opencv-python-headless is DECLARED (pyproject [multimodal], requirements.txt)
+#   but ABSENT from this venv and therefore absent from this lockfile.
+#   Impact is contained: src/phishing_xai/extract.py imports cv2 lazily inside
+#   _decode_qr_opencv as a guarded fallback (pyzbar first), so the suite passes
+#   without it. If OpenCV QR decoding is ever required rather than best-effort,
+#   add it explicitly and regenerate this lockfile after a green suite.
+#
+# System packages are OUT OF PIP'S SCOPE and are not pinned here (local apt):
+#   tesseract 5.3.4, libzbar.so.0.3.0 (Kaggle: apt-get install -y tesseract-ocr libzbar0).
+#   OCR/QR behaviour depends on them.
+#
+# This file is a generated artifact: never hand-edit the pinned lines below
+#   except for the two documented fixes (the `-e .` line above, and this header).
+#   requirements.txt + pyproject.toml remain the direct-dependencies source of
+#   truth (minimums, human-editable). Regenerate only deliberately, after a
+#   verified green test suite (baseline: 353 collected, 351 passed, 0 failed,
+#   2 skipped, 241.16 s).
+#
+annotated-doc==0.0.7
+annotated-types==0.8.0
+anyio==4.16.0
+beautifulsoup4==4.15.0
+captum==0.9.0
+cffi==2.1.1
+charset-normalizer==3.5.2
+click==8.5.1
+cloudpickle==3.1.3
+contourpy==1.4.0
+cryptography==50.0.2
+cycler==0.12.1
+defusedxml==0.7.1
+filelock==4.2.4
+flatbuffers==25.12.19
+fonttools==4.68.0
+fsspec==2026.9.0
+h11==0.16.0
+hf-xet==1.8.0
+httpcore2==2.16.2
+httpx2==2.16.2
+huggingface_hub==2.4.0
+idna==3.20
+ImageIO==2.38.2
+iniconfig==2.3.1
+Jinja2==3.1.6
+joblib==1.6.0
+kiwisolver==1.5.1
+lazy-loader==0.6
+lime==0.2.0.1
+lxml==6.1.3
+markdown-it-py==4.3.0
+MarkupSafe==3.0.3
+matplotlib==3.11.2
+mdurl==0.1.2
+mpmath==1.3.0
+narwhals==2.29.0
+networkx==3.7
+nltk==3.10.4
+numpy==2.5.5
+onnxruntime==1.32.0
+packaging==26.3
+pandas==3.1.1
+pdfminer.six==20260107
+pdfplumber==0.11.10
+-e .
+pillow==13.0.0
+pluggy==1.7.0
+protobuf==7.36.2
+psutil==7.2.2
+pycparser==3.12
+pydantic==2.14.3
+pydantic_core==2.50.4
+Pygments==2.21.0
+pymupdf==2.1
+pymupdf4llm==2.1
+pymupdf_layout==2.1
+pyparsing==3.3.3
+pypdfium2==5.15.2
+pytesseract==0.3.13
+pytest==9.2.0
+python-dateutil==4.0.0
+python-docx==1.2.0
+python-pptx==1.0.2
+PyYAML==6.0.3
+pyzbar==0.1.9
+qrcode==8.2
+regex==2026.11.19
+rich==15.0.0
+safetensors==0.8.0
+scikit-image==0.26.0
+scikit-learn==1.9.1
+scipy==1.18.1
+seaborn==0.13.2
+setuptools==78.1.0
+shellingham==1.5.4
+soupsieve==4.1.2
+sympy==1.14.0
+tabulate==0.10.0
+threadpoolctl==3.8.0
+tifffile==2026.11.16
+tokenizers==0.23.3
+torch==2.15.0+cpu
+tqdm==4.70.1
+transformers==5.23.0
+transformers-interpret==0.10.0
+truststore==0.10.5
+typer==0.29.2
+typing-inspection==0.4.5
+typing_extensions==4.16.0
+tzdata==2026.6
+xlsxwriter==3.3.5

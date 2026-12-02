@@ -15,10 +15,21 @@ when inputs are missing; exit non-zero only on an unreadable/corrupt
 JSON input file.
 
 The verdict rule mirrors ``scripts/run_complexity_report.py::build_verdict``
-(same 1.0-precision-point / overlapping-bootstrap-CI / McNemar p > 0.05
-conditions, same precision-first selection) and extends it to BOTH the
-text test set and the multimodal held-out set. The text-only verdict from
-``build_verdict`` is also reproduced in the JSON for reference. The HEADLINE
+in shape (same 1.0-precision-point tolerance and overlapping-bootstrap-CI
+conditions, same precision-first selection) but NOT in its significance
+test: precision claims here rest ONLY on the paired bootstrap 95% CI on
+the precision difference (``results/paper_audit/
+bootstrap_precision_results.json``, seed 42, n=3,495). McNemar tests
+paired classification ERRORS only, so a McNemar p-value is recorded for
+error comparisons and never decides whether a precision difference is
+significant (fixed 2026-12-02: the old rule called a positive precision
+gap "significant" when McNemar p < 0.05). Without a paired bootstrap CI
+on the difference, the generator claims neither a significant gain nor
+no-difference — the verdict is undecided and says what is missing.
+The text-only verdict from ``build_verdict`` is also reproduced in the
+JSON for reference; since the 2026-12-03 fix it rests on the same paired
+bootstrap rule as the headline verdict (and names DistilBERT as the
+highest-precision model, not a simple baseline). The HEADLINE
 verdict (``verdict``) compares RoBERTa against the BEST simple baseline,
 TF-IDF+SVC (``build_best_baseline_verdict``); the older TF-IDF+LR-based
 verdict is kept in the JSON as ``verdict_vs_tfidf_lr`` for traceability.
@@ -97,6 +108,7 @@ INPUT_SPECS: List[Tuple[str, str]] = [
     ("robustness_rerun/robustness_loaded.json", "Robustness F1, loaded-checkpoint run (RoBERTa/BiLSTM, thr 0.5, n=3,495)"),
     ("robustness_rerun/baseline_results.json", "Rerun refit latencies + per-seed robustness (TF-IDF+LR/SVC, CNN, seed 42)"),
     ("paired_mcnemar_seed42.json", "Paired seed-42 McNemar: TF-IDF+SVC vs BiLSTM / TF-IDF+LR (exact binomial)"),
+    ("paper_audit/bootstrap_precision_results.json", "Paper-audit paired bootstrap CIs on text-test precision differences (seed 42, n=3,495; comparator minus RoBERTa)"),
 ]
 
 MM_VARIANTS = ("a", "b", "c", "d_weighted", "d_max")
@@ -460,6 +472,13 @@ def build_system_rows(inputs: Dict[str, Any], mm: Dict[str, Dict[str, Any]]) -> 
         ci = comp.get("bootstrap_precision_ci", {}) if isinstance(comp.get("bootstrap_precision_ci"), dict) else {}
         if ci.get("ci_low") is not None and ci.get("ci_high") is not None:
             row["precision_ci"] = {"ci_low": ci["ci_low"], "ci_high": ci["ci_high"]}
+        # Paired bootstrap CI on the precision difference (RoBERTa minus
+        # this model, in points), the ONLY basis for a precision-
+        # significance claim. None when the audit file or the comparison
+        # is absent: the verdict then stays undecided on significance.
+        audit = inputs.get("paper_audit/bootstrap_precision_results.json")
+        row["precision_diff_ci_vs_roberta"] = (
+            _paired_diff_ci_points(audit, model) if model != "roberta_eval" else None)
         row["params"] = agg.get("n_params")
         row["size_mb"] = agg.get("size_mb")
         row["train_seconds"] = agg.get("train_seconds")
@@ -564,8 +583,8 @@ def build_system_rows(inputs: Dict[str, Any], mm: Dict[str, Dict[str, Any]]) -> 
             row["explanation_time_s_per_email"] = None
             row["reasons"]["explanation_time"] = (
                 "explanation seconds/email was never measured for this model "
-                "(run_latency_explain_time.py covers RoBERTa LITA and BiLSTM "
-                "LITA-IG only); NOT RUN YET")
+                "(run_latency_explain_time.py covers RoBERTa, BiLSTM and "
+                "DistilBERT LITA; TF-IDF has no LITA path); NOT RUN YET")
         # Faithfulness @5: baseline block first, then the per-model summary file.
         faith = None
         if isinstance(faith_block.get(model), dict):
@@ -773,12 +792,74 @@ def compute_agreement(
 # Verdict
 # ---------------------------------------------------------------------------
 
-def _check_set(simple_prec: Optional[float], s4_prec: Optional[float],
-               ci: Optional[Dict[str, Any]], p_value: Optional[float]) -> Dict[str, Any]:
-    """One set's three conditions: gap <= 1.0pt, CI overlap, McNemar p > 0.05.
+def _paired_diff_ci_points(audit: Optional[Dict[str, Any]], comparator: str,
+                           reference: str = "roberta_eval",
+                           invert: bool = True) -> Optional[Dict[str, float]]:
+    """Paired bootstrap 95% CI on a precision difference, in points.
 
-    CI overlap uses the same definition as run_complexity_report.build_verdict:
-    the simple model's bootstrap precision CI contains the RoBERTa precision.
+    Reads ``results/paper_audit/bootstrap_precision_results.json``
+    (paired bootstrap, 10,000 resamples, seed 42, n=3,495). The audit
+    stores the CI on (comparator minus reference) as proportions.
+    With ``invert=True`` (default) this returns it in the opposite
+    direction (reference minus comparator), in percentage points — the
+    same direction as ``_check_set``'s gap (S4 minus simple model).
+    With ``invert=False`` it returns the stored direction
+    (comparator minus reference). Returns None when the audit file or
+    the comparison is absent; the caller then records the CI as
+    missing and never claims precision significance.
+    """
+    if not isinstance(audit, dict):
+        return None
+    for comp in audit.get("comparisons", []) or []:
+        if (comp.get("model_b_comparator") == comparator
+                and comp.get("model_a_reference") == reference):
+            boot = comp.get("bootstrap") or {}
+            lo, hi = boot.get("ci_low"), boot.get("ci_high")
+            if lo is None or hi is None:
+                return None
+            if invert:
+                return {"ci_low": -hi * 100.0, "ci_high": -lo * 100.0}
+            return {"ci_low": lo * 100.0, "ci_high": hi * 100.0}
+    return None
+
+
+def _diff_ci_text(diff_ci: Optional[Dict[str, Any]], model: str) -> str:
+    """Short text for a paired bootstrap CI on a precision difference.
+
+    ``diff_ci`` is in points, RoBERTa-minus-``model`` direction (the
+    same direction as ``_check_set``'s gap). When no CI exists the text
+    says so plainly instead of substituting a McNemar p-value.
+    """
+    if diff_ci is None:
+        return ("paired bootstrap 95% CI on the precision difference "
+                "unavailable")
+    return (f"paired bootstrap 95% CI on the RoBERTa minus {model} "
+            f"precision difference [{diff_ci['ci_low']:.2f}, "
+            f"{diff_ci['ci_high']:.2f}] points")
+
+
+def _check_set(simple_prec: Optional[float], s4_prec: Optional[float],
+               ci: Optional[Dict[str, Any]], p_value: Optional[float],
+               diff_ci: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    """One set's conditions for a precision comparison.
+
+    ``diff_ci`` is the paired bootstrap 95% CI on the precision
+    difference, in points and in the same direction as the gap
+    (S4 minus simple model). Precision claims rest ONLY on this CI:
+    McNemar tests paired classification ERRORS, so ``p_value`` is
+    recorded for error comparisons only and never decides whether a
+    precision difference is significant (fixed 2026-12-02: the old
+    rule called a positive gap "significant" when McNemar p < 0.05,
+    and required McNemar p > 0.05 for a no-difference pass).
+
+    * "passes" (no meaningful precision difference): gap <= 1.0pt,
+      the simple model's bootstrap precision CI contains the RoBERTa
+      precision, AND the paired bootstrap CI on the difference
+      includes zero.
+    * "significant" (a real precision gain for S4): a POSITIVE gap
+      AND the paired bootstrap CI on the difference excludes zero
+      on the positive side (ci_low > 0). Without the paired CI, a
+      gain is never called significant.
     """
     missing: List[str] = []
     if simple_prec is None:
@@ -791,20 +872,19 @@ def _check_set(simple_prec: Optional[float], s4_prec: Optional[float],
         missing.append("bootstrap precision CI missing")
     else:
         ci_overlaps = bool(ci["ci_low"] <= s4_prec <= ci["ci_high"])
-    if p_value is None:
-        missing.append("McNemar p missing")
+    if diff_ci is None or diff_ci.get("ci_low") is None or diff_ci.get("ci_high") is None:
+        missing.append("paired bootstrap CI on precision difference missing")
+        diff_includes_zero = None
+        diff_excludes_zero_positive = False
+    else:
+        diff_includes_zero = bool(diff_ci["ci_low"] <= 0 <= diff_ci["ci_high"])
+        diff_excludes_zero_positive = bool(diff_ci["ci_low"] > 0)
     passes = (gap is not None and gap <= PRECISION_TOL_POINTS
-              and ci_overlaps is True and p_value is not None and p_value > 0.05)
-    # "Significant" means a POSITIVE precision gap AND McNemar p < 0.05.
-    # A negative gap is never a gain, and a positive gap with p >= 0.05 (or a
-    # missing p) is never called significant (fixed 2026-11-19: the old rule
-    # flagged gap > 1.0pt alone, p <= 0.05 alone, or a non-overlapping CI
-    # alone, so a -1.30-point gap and a +5.88-point gap with p = 0.625 were
-    # both labelled "significant precision gain").
-    significant = (gap is not None and gap > 0
-                   and p_value is not None and p_value < 0.05)
+              and ci_overlaps is True and diff_includes_zero is True)
+    significant = (gap is not None and gap > 0 and diff_excludes_zero_positive)
     return {"gap_points": gap, "ci_overlaps": ci_overlaps, "mcnemar_p": p_value,
-            "missing": missing, "passes": bool(passes), "significant": bool(significant)}
+            "diff_ci": diff_ci, "missing": missing, "passes": bool(passes),
+            "significant": bool(significant)}
 
 
 def _cost_multiples(rows: List[Dict[str, Any]], simple_model: str) -> Tuple[str, str]:
@@ -821,20 +901,30 @@ def _cost_multiples(rows: List[Dict[str, Any]], simple_model: str) -> Tuple[str,
 def build_system_verdict(rows: List[Dict[str, Any]], mm: Dict[str, Dict[str, Any]]) -> str:
     """Code-generated verdict over BOTH the text test set and the multimodal held-out set.
 
-    * No-significant-gain branch: some simple system (S1 or S2) passes all
-      three conditions (gap <= 1.0 precision point, overlapping bootstrap CI,
-      McNemar p > 0.05) on BOTH sets -> the Transformer is not statistically
+    Precision significance rests ONLY on the paired bootstrap 95% CI on
+    the precision difference (fixed 2026-12-02; McNemar p-values test
+    paired classification errors and never decide a precision claim).
+
+    * No-significant-gain branch: some simple system (S1 or S2) passes
+      all three conditions (gap <= 1.0 precision point, overlapping
+      bootstrap CI, paired bootstrap CI on the difference includes
+      zero) on BOTH sets -> the Transformer is not statistically
       justified by accuracy; value is the XAI + multimodal layer; the
       passing simple system is the recommended lightweight deployment.
+      NOTE: no paired bootstrap CI on the precision difference exists
+      for the multimodal set, so this branch cannot trigger until one
+      is computed from paired multimodal predictions.
     * Significant-gain branch: some check shows a POSITIVE precision gap
-      with McNemar p < 0.05 -> the gain size and the cost multiples
-      (latency x, params x). A negative gap is reported as the Transformer
-      being below the baseline (never a "gain"), and a positive but
-      non-significant gap is reported neutrally as no statistically
+      whose paired bootstrap CI excludes zero on the positive side ->
+      the gain size and the cost multiples (latency x, params x). A
+      negative gap is reported as the Transformer being below the
+      baseline (never a "gain"), and a positive gap whose paired CI
+      includes zero is reported neutrally as no statistically
       significant difference.
-    * Otherwise (a needed statistic is missing on either set) -> the verdict
-      is explicitly undecided and lists what is missing, instead of claiming
-      a gain that was never measured.
+    * Otherwise (a needed statistic is missing on either set, including
+      a missing paired bootstrap CI) -> the verdict is explicitly
+      undecided and lists what is missing, instead of claiming a gain
+      that was never measured.
     """
     by_model = {r["model"]: r for r in rows}
     s4 = by_model.get("roberta_eval", {})
@@ -844,14 +934,16 @@ def build_system_verdict(rows: List[Dict[str, Any]], mm: Dict[str, Dict[str, Any
     for model, sys_id in candidates:
         row = by_model.get(model, {})
         text = _check_set(_mean(row.get("precision")), s4_prec,
-                          row.get("precision_ci"), row.get("mcnemar_p_vs_roberta"))
+                          row.get("precision_ci"), row.get("mcnemar_p_vs_roberta"),
+                          row.get("precision_diff_ci_vs_roberta"))
         mm_entry = mm.get(sys_id, {})
         mm_check = _check_set(mm_entry.get("precision"), mm.get("S4", {}).get("precision"),
                               mm_entry.get("mm_precision_ci") if "mm_precision_ci" in mm_entry else
                               ({"ci_low": mm_entry.get("bootstrap_ci_low"),
                                 "ci_high": mm_entry.get("bootstrap_ci_high")}
                                if mm_entry.get("bootstrap_ci_low") is not None else None),
-                              mm_entry.get("mcnemar_p_vs_roberta"))
+                              mm_entry.get("mcnemar_p_vs_roberta"),
+                              mm_entry.get("mm_precision_diff_ci"))
         # Untrained-fallback multimodal numbers are pipeline-demonstration
         # output, not detection evidence: they must never drive a verdict.
         if mm_entry.get("untrained_fallback") or mm.get("S4", {}).get("untrained_fallback"):
@@ -874,15 +966,16 @@ def build_system_verdict(rows: List[Dict[str, Any]], mm: Dict[str, Dict[str, Any
             f"Evidence: on the text test set {best} is within {t['gap_points']:.2f} precision "
             f"points of RoBERTa (RoBERTa {_mean(s4.get('precision')):.4f} vs {best} "
             f"{_mean(by_model[best].get('precision')):.4f}), its 95% bootstrap precision CI "
-            f"overlaps RoBERTa, and McNemar's test gives p = {t['mcnemar_p']:.4f} (> 0.05); "
+            f"overlaps RoBERTa, and the {_diff_ci_text(t['diff_ci'], best)} includes zero; "
             f"on the multimodal held-out set it is within {m['gap_points']:.2f} precision points "
             f"(RoBERTa {mm.get('S4', {}).get('precision')} vs {best} "
             f"{mm.get(results[best]['sys_id'], {}).get('precision')}), CI overlaps, "
-            f"McNemar p = {m['mcnemar_p']:.4f} (> 0.05)."
+            f"and the {_diff_ci_text(m['diff_ci'], best)} includes zero."
         )
-    # Branch 2: a real gain is measured somewhere (positive gap, p < 0.05);
-    # otherwise a negative gap, or a non-significant difference, stated
-    # plainly and never as a "significant gain".
+    # Branch 2: a real gain is measured somewhere (positive gap, paired
+    # bootstrap CI excludes zero on the positive side); otherwise a
+    # negative gap, or a non-significant difference, stated plainly and
+    # never as a "significant gain".
     checks = []
     for model, r in results.items():
         for set_name, check, s4_prec_here, simple_prec_here in (
@@ -907,12 +1000,12 @@ def build_system_verdict(rows: List[Dict[str, Any]], mm: Dict[str, Dict[str, Any
         best = significant[0]
         lat, par = _cost_multiples(rows, best["model"])
         check = best["check"]
-        p_text = f"McNemar p = {check['mcnemar_p']:.4f}" if check["mcnemar_p"] is not None else "McNemar p unavailable"
+        ci_text = _diff_ci_text(check["diff_ci"], best["model"])
         return (
             f"Verdict (precision-first): Transformer gives a significant precision gain of "
             f"{check['gap_points']:.2f} points on the {best['set_name']} "
             f"(RoBERTa {best['s4_prec']:.4f} vs best simple baseline {best['model']} "
-            f"{best['simple_prec']:.4f}; {p_text}) at {lat} latency and "
+            f"{best['simple_prec']:.4f}; {ci_text}, which excludes zero) at {lat} latency and "
             f"{par} parameters. Whether that gain justifies the complexity depends on the "
             "deployment budget: if latency and model size allow it, RoBERTa is the precision "
             "choice; otherwise the simple baseline is the pragmatic deployment model."
@@ -923,25 +1016,31 @@ def build_system_verdict(rows: List[Dict[str, Any]], mm: Dict[str, Dict[str, Any
         best = negative[0]
         lat, par = _cost_multiples(rows, best["model"])
         check = best["check"]
-        p_text = f"McNemar p = {check['mcnemar_p']:.4f}" if check["mcnemar_p"] is not None else "McNemar p unavailable"
+        ci_text = _diff_ci_text(check["diff_ci"], best["model"])
         return (
             f"Verdict (precision-first): Transformer is below the best simple baseline by "
             f"{abs(check['gap_points']):.2f} precision points on the {best['set_name']} "
             f"(RoBERTa {best['s4_prec']:.4f} vs {best['model']} "
-            f"{best['simple_prec']:.4f}; {p_text}) at {lat} latency and "
+            f"{best['simple_prec']:.4f}; {ci_text}) at {lat} latency and "
             f"{par} parameters. Its complexity is NOT justified by a precision gain on this "
             "dataset; value lies in the XAI/multimodal layer."
         )
-    if checks:
-        # Positive (or zero) gaps, none significant: neutral wording.
-        best = checks[0]
+    # Neutral wording only when a paired bootstrap CI exists and includes
+    # zero: without the CI, "no significant difference" is itself an
+    # unmeasured claim, so the verdict falls through to undecided below.
+    neutral = [c for c in checks
+               if c["check"].get("diff_ci") is not None
+               and c["check"]["diff_ci"]["ci_low"] <= 0 <= c["check"]["diff_ci"]["ci_high"]]
+    if neutral:
+        best = neutral[0]
         check = best["check"]
         lat, par = _cost_multiples(rows, best["model"])
-        p_text = f"McNemar p = {check['mcnemar_p']:.4f}" if check["mcnemar_p"] is not None else "McNemar p unavailable"
+        ci_text = _diff_ci_text(check["diff_ci"], best["model"])
         return (
             f"Verdict (precision-first): no statistically significant difference in precision "
             f"on the {best['set_name']} (gap {check['gap_points']:.2f} points, RoBERTa "
-            f"{best['s4_prec']:.4f} vs {best['model']} {best['simple_prec']:.4f}; {p_text}) "
+            f"{best['s4_prec']:.4f} vs {best['model']} {best['simple_prec']:.4f}; {ci_text}, "
+            f"which includes zero) "
             f"at {lat} latency and {par} parameters. The measured difference does not support "
             "a significance claim, so the Transformer's complexity is not justified by accuracy "
             "on this set; value lies in the XAI/multimodal layer."
@@ -962,15 +1061,20 @@ def build_system_verdict(rows: List[Dict[str, Any]], mm: Dict[str, Dict[str, Any
     return (
         f"{NOT_RUN}: the verdict cannot be decided yet — a statistic the rule needs is missing: "
         + "; ".join(missing_bits)
-        + ". The multimodal held-out comparison in particular needs per-backbone McNemar p and "
-          "bootstrap precision CIs (not stored by run_multimodal_eval.py today); until those are "
-          "recorded, no 'significant gain' claim is made either."
+        + ". The comparison in particular needs paired bootstrap CIs on the precision "
+          "difference (not stored by run_multimodal_eval.py today for the multimodal set, "
+          "and read from results/paper_audit/bootstrap_precision_results.json for the text "
+          "set); McNemar p-values are paired-error comparisons and cannot substitute. "
+          "Until those are recorded, no 'significant gain' claim is made either."
     )
 
 
 def build_best_baseline_verdict(rows: List[Dict[str, Any]],
                                 mm: Dict[str, Dict[str, Any]],
-                                inputs: Dict[str, Any]) -> Tuple[str, Dict[str, Any]]:
+                                inputs: Dict[str, Any],
+                                svc_diff_ci_points: Optional[Dict[str, float]] = None,
+                                svc_bilstm_diff_ci_points: Optional[Dict[str, float]] = None
+                                ) -> Tuple[str, Dict[str, Any]]:
     """Task 2 verdict: neural models vs the BEST simple baseline, TF-IDF+SVC.
 
     Compares RoBERTa and BiLSTM against tfidf_svm (3-seed precision
@@ -978,9 +1082,19 @@ def build_best_baseline_verdict(rows: List[Dict[str, Any]],
     ROC-AUC, size, parameters, CPU latency (explicit multiples), GPU
     latency ONLY where both sides were measured (TF-IDF GPU was never
     measured, so GPU multiples are NOT MEASURED), explanation time and
-    robustness. McNemar p-values are the stored seed-42 comparisons vs
-    RoBERTa, plus the paired seed-42 SVC-vs-BiLSTM computation
-    (``paired_mcnemar_seed42.json``). Returns ``(verdict_text, details)``.
+    robustness. Precision significance rests ONLY on the paired
+    bootstrap CI on the precision difference (``svc_diff_ci_points``:
+    seed-42 CI on the SVC-minus-RoBERTa precision difference, in
+    points, from ``results/paper_audit/
+    bootstrap_precision_results.json``; ``svc_bilstm_diff_ci_points``:
+    the same file's seed-42 CI on the SVC-minus-BiLSTM precision
+    difference, in points, used for the BiLSTM tail clause); McNemar
+    p-values are paired classification-ERROR comparisons only and never
+    decide a precision claim (fixed 2026-12-02 for the headline, 2026-12-03
+    for the BiLSTM tail: the old tail quoted McNemar p = 3.64e-08 as the
+    significance evidence for the 1.00-point precision gap). Without the
+    paired CI, no precision-significance claim is made. Returns
+    ``(verdict_text, details)``.
     """
     by_model = {r["model"]: r for r in rows}
     s4 = by_model.get("roberta_eval", {})
@@ -1014,7 +1128,14 @@ def build_best_baseline_verdict(rows: List[Dict[str, Any]],
                 if _m("precision", s4) is not None and _m("precision", svc) is not None else None),
             "mcnemar_p_vs_svc": svc.get("mcnemar_p_vs_roberta"),
             "mcnemar_note": "stored seed-42 McNemar vs RoBERTa (b=36, c=26) — the same "
-                            "paired errors, read from the SVC side",
+                            "paired errors, read from the SVC side. A paired ERROR "
+                            "comparison only; it is not evidence about the precision "
+                            "difference (see paired_bootstrap_ci_svc_minus_roberta_points).",
+            "paired_bootstrap_ci_svc_minus_roberta_points": svc_diff_ci_points,
+            "paired_bootstrap_ci_note": "Seed-42 paired bootstrap 95% CI on the "
+                "SVC-minus-RoBERTa precision difference, in points, from "
+                "results/paper_audit/bootstrap_precision_results.json. Precision "
+                "significance rests on this CI only; None means unmeasured.",
             "params_multiple": (s4.get("params") / svc.get("params")
                                 if s4.get("params") and svc.get("params") else None),
             "size_multiple": (_m("size_mb", s4) / _m("size_mb", svc)
@@ -1042,7 +1163,14 @@ def build_best_baseline_verdict(rows: List[Dict[str, Any]],
             "mcnemar_p_vs_svc": svc_vs_lstm.get("p_exact_two_sided"),
             "mcnemar_note": "paired seed-42 test predictions (n=3,495), exact "
                             "two-sided binomial McNemar; b=16 (SVC wrong, BiLSTM "
-                            "right), c=65 (SVC right, BiLSTM wrong)",
+                            "right), c=65 (SVC right, BiLSTM wrong). A paired ERROR "
+                            "comparison only; it is not evidence about the precision "
+                            "difference (see paired_bootstrap_ci_svc_minus_bilstm_points).",
+            "paired_bootstrap_ci_svc_minus_bilstm_points": svc_bilstm_diff_ci_points,
+            "paired_bootstrap_ci_note": "Seed-42 paired bootstrap 95% CI on the "
+                "SVC-minus-BiLSTM precision difference, in points, from "
+                "results/paper_audit/bootstrap_precision_results.json. Precision "
+                "significance rests on this CI only; None means unmeasured.",
             "params_multiple": (lstm.get("params") / svc.get("params")
                                 if lstm.get("params") and svc.get("params") else None),
             "size_multiple": (_m("size_mb", lstm) / _m("size_mb", svc)
@@ -1066,46 +1194,77 @@ def build_best_baseline_verdict(rows: List[Dict[str, Any]],
         return (f"{NOT_RUN}: RoBERTa or TF-IDF+SVC precision is missing, so no "
                 "best-baseline verdict can be drawn.", details)
     gap = r["precision_gap_points"]
-    p_svc = r["mcnemar_p_vs_svc"]
     lat = r["cpu_latency_multiple"]
     par = r["params_multiple"]
     lat_txt = f"{lat:.1f}x" if lat is not None else "unknown"
     par_txt = f"{par:.1f}x" if par is not None else "unknown"
-    p_txt = f"McNemar p = {p_svc:.4f}" if p_svc is not None else "McNemar p unavailable"
+    if svc_diff_ci_points is not None:
+        ci_txt = (f"seed-42 paired bootstrap 95% CI on the SVC minus RoBERTa "
+                  f"precision difference [{svc_diff_ci_points['ci_low']:.2f}, "
+                  f"{svc_diff_ci_points['ci_high']:.2f}] points")
+        ci_excludes_zero = (svc_diff_ci_points["ci_low"] > 0
+                            or svc_diff_ci_points["ci_high"] < 0)
+    else:
+        ci_txt = ("paired bootstrap 95% CI on the precision difference "
+                  "unavailable")
+        ci_excludes_zero = False
     gap_txt = f"{abs(gap):.2f} precision points" if gap is not None else "an unmeasured gap"
     if gap is not None and gap < 0:
         head = (f"Verdict (precision-first, vs best simple baseline TF-IDF+SVC): "
                 f"RoBERTa is below the best simple baseline by {gap_txt} on the text test set "
                 f"(RoBERTa {_m('precision', s4):.4f} vs SVC {_m('precision', svc):.4f}; "
-                f"{p_txt}) at {lat_txt} CPU latency and {par_txt} parameters. "
+                f"{ci_txt}{', which excludes zero' if ci_excludes_zero else ''}) "
+                f"at {lat_txt} CPU latency and {par_txt} parameters. "
                 f"GPU latency multiple: NOT MEASURED (TF-IDF has no GPU implementation). "
                 f"Its complexity is NOT justified by a precision gain on this dataset.")
-    elif gap is not None and gap > 0 and p_svc is not None and p_svc < 0.05:
+    elif (gap is not None and gap > 0 and svc_diff_ci_points is not None
+          and svc_diff_ci_points["ci_high"] < 0):
+        # RoBERTa-minus-SVC CI excludes zero above <=> SVC-minus-RoBERTa
+        # CI lies entirely below zero.
         head = (f"Verdict (precision-first, vs best simple baseline TF-IDF+SVC): "
                 f"RoBERTa gives a significant precision gain of {gap_txt} on the text test set "
                 f"(RoBERTa {_m('precision', s4):.4f} vs SVC {_m('precision', svc):.4f}; "
-                f"{p_txt}) at {lat_txt} CPU latency and {par_txt} parameters. "
+                f"{ci_txt}, which excludes zero) at {lat_txt} CPU latency and "
+                f"{par_txt} parameters. "
                 f"GPU latency multiple: NOT MEASURED (TF-IDF has no GPU implementation).")
-    else:
+    elif (svc_diff_ci_points is not None
+          and svc_diff_ci_points["ci_low"] <= 0 <= svc_diff_ci_points["ci_high"]):
         head = (f"Verdict (precision-first, vs best simple baseline TF-IDF+SVC): "
                 f"no statistically significant precision difference on the text test set "
                 f"(gap {gap:.2f} points, RoBERTa {_m('precision', s4):.4f} vs SVC "
-                f"{_m('precision', svc):.4f}; {p_txt}) at {lat_txt} CPU latency and "
-                f"{par_txt} parameters. GPU latency multiple: NOT MEASURED (TF-IDF has "
+                f"{_m('precision', svc):.4f}; {ci_txt}, which includes zero) "
+                f"at {lat_txt} CPU latency and {par_txt} parameters. "
+                f"GPU latency multiple: NOT MEASURED (TF-IDF has "
                 f"no GPU implementation). The measured difference does not support a "
                 f"significance claim.")
+    else:
+        head = (f"Verdict (precision-first, vs best simple baseline TF-IDF+SVC): "
+                f"the significance of the precision difference on the text test set "
+                f"is unmeasured (gap {gap:.2f} points, RoBERTa {_m('precision', s4):.4f} "
+                f"vs SVC {_m('precision', svc):.4f}; {ci_txt}) at {lat_txt} CPU "
+                f"latency and {par_txt} parameters. GPU latency multiple: NOT MEASURED "
+                f"(TF-IDF has no GPU implementation). No significance claim is made.")
     blat = b["cpu_latency_multiple"]
     blat_txt = f"{blat:.2f}x" if blat is not None else "unknown"
     bpar = b["params_multiple"]
     bpar_txt = f"{bpar:.2f}x" if bpar is not None else "unknown"
-    bp = b["mcnemar_p_vs_svc"]
-    if bp is not None and bp < 0.05:
-        bp_txt = (f"paired seed-42 McNemar p = {bp:.2e} — SVC is significantly "
-                  f"better than BiLSTM on test errors")
-    elif bp is not None:
-        bp_txt = (f"paired seed-42 McNemar p = {bp:.4f} (not significant at 0.05)")
+    # BiLSTM tail: precision significance rests ONLY on the paired
+    # bootstrap CI on the SVC-minus-BiLSTM precision difference (fixed
+    # 2026-12-03). The McNemar p-value stays in details["bilstm_vs_svc"]
+    # as a paired-ERROR comparison only and never appears in verdict prose.
+    if svc_bilstm_diff_ci_points is not None:
+        bp_txt = (f"seed-42 paired bootstrap 95% CI on the SVC minus BiLSTM "
+                  f"precision difference [{svc_bilstm_diff_ci_points['ci_low']:.2f}, "
+                  f"{svc_bilstm_diff_ci_points['ci_high']:.2f}] points")
+        if (svc_bilstm_diff_ci_points["ci_low"] > 0
+                or svc_bilstm_diff_ci_points["ci_high"] < 0):
+            bp_txt += ", which excludes zero"
+        else:
+            bp_txt += ", which includes zero"
     else:
-        bp_txt = "paired seed-42 McNemar p unavailable (no paired predictions stored)"
+        bp_txt = ("paired bootstrap 95% CI on the SVC minus BiLSTM precision "
+                  "difference unavailable — the precision significance of this "
+                  "gap is unmeasured")
     bgap = b["precision_gap_points"]
     r_rec, s_rec = _m("recall", s4), _m("recall", svc)
     if r_rec is not None and s_rec is not None and r_rec > s_rec:
@@ -1170,11 +1329,24 @@ def recommended_deployment(rows: List[Dict[str, Any]]) -> str:
             f"recall {best['recall']:.4f}; {floor_note})")
 
 
-def text_only_verdict(baseline: Dict[str, Any]) -> Optional[str]:
+def text_only_verdict(baseline: Dict[str, Any],
+                      audit: Optional[Dict[str, Any]] = None,
+                      latency_cpu_ms: Optional[Dict[str, float]] = None) -> Optional[str]:
     """The Step-H text-only verdict, reused verbatim from run_complexity_report.
 
     Imported lazily so this module still loads if that script is absent.
     Returns None when the import fails.
+
+    Fixed 2026-12-03 (D1/D2): the verdict now rests ONLY on the paired
+    bootstrap 95% CI on the precision difference (see
+    ``run_complexity_report.build_verdict``), and the comparator is
+    correctly labelled — the highest-precision non-RoBERTa model may be
+    DistilBERT, a transformer, never a simple baseline. ``audit`` is the
+    loaded ``results/paper_audit/bootstrap_precision_results.json``; its
+    paired CIs are attached to the summary so the verdict can cite them.
+    ``latency_cpu_ms`` overrides the baseline aggregates' CPU latencies
+    with the system rows' rerun medians (the aggregates carry no RoBERTa
+    CPU latency, which is why the old verdict said "unknown latency").
     """
     try:
         scripts_dir = str(Path(__file__).resolve().parent)
@@ -1189,6 +1361,17 @@ def text_only_verdict(baseline: Dict[str, Any]) -> Optional[str]:
                    for name, e in baseline.get("models", {}).items()},
         "comparisons_vs_roberta": baseline.get("comparisons_vs_roberta", {}),
     }
+    if audit is not None:
+        for name, comp in summary["comparisons_vs_roberta"].items():
+            if isinstance(comp, dict):
+                ci = _paired_diff_ci_points(audit, name)
+                if ci is not None:
+                    comp["paired_bootstrap_precision_diff_ci"] = ci
+    if latency_cpu_ms:
+        for name, lat in latency_cpu_ms.items():
+            entry = summary["models"].get(name)
+            if isinstance(entry, dict) and lat is not None:
+                entry["latency_cpu_ms_median"] = {"mean": lat}
     return build_verdict(summary)
 
 
@@ -1607,7 +1790,19 @@ def main(argv: Optional[List[str]] = None) -> int:
     bilstm_expl = inputs.get("bilstm/explanations/explanations.json") or inputs.get("bilstm/explanations.json")
     agreement = compute_agreement(roberta_expl, bilstm_expl)
     verdict_vs_lr = build_system_verdict(rows, mm)
-    verdict, best_details = build_best_baseline_verdict(rows, mm, inputs)
+    # Paired bootstrap CI on the SVC-minus-RoBERTa precision difference
+    # (points, stored audit direction) — the only precision-significance
+    # evidence for the headline verdict. None when the audit file is
+    # absent: the verdict then makes no significance claim.
+    audit = inputs.get("paper_audit/bootstrap_precision_results.json")
+    svc_diff_ci = _paired_diff_ci_points(audit, "tfidf_svm", invert=False)
+    # Paired bootstrap CI on the SVC-minus-BiLSTM precision difference
+    # (points, stored audit direction) — the only precision-significance
+    # evidence for the BiLSTM tail clause (fixed 2026-12-03, D3).
+    svc_bilstm_diff_ci = _paired_diff_ci_points(audit, "tfidf_svm",
+                                                 reference="bilstm", invert=False)
+    verdict, best_details = build_best_baseline_verdict(rows, mm, inputs, svc_diff_ci,
+                                                        svc_bilstm_diff_ci)
     recommended = recommended_deployment(rows)
     baseline = inputs.get("baselines/baseline_results.json") or {}
     ood_summary = (load_ood_summary(Path(args.ood_dir))
@@ -1632,7 +1827,10 @@ def main(argv: Optional[List[str]] = None) -> int:
         "best_baseline_comparison": best_details,
         "verdict_vs_tfidf_lr": verdict_vs_lr,
         "recommended_deployment_model": recommended,
-        "text_only_verdict": text_only_verdict(baseline),
+        "text_only_verdict": text_only_verdict(
+            baseline, audit=audit,
+            latency_cpu_ms={r["model"]: _mean(r.get("latency_cpu_ms")) for r in rows
+                            if _mean(r.get("latency_cpu_ms")) is not None}),
         "agreement": agreement,
         "precision_first": True,
         "primary_metric": "phishing-class precision (user decision 2026-11-19)",
