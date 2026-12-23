@@ -1,0 +1,36 @@
+{
+  "dataset": "cross_generator_frozen_1165",
+  "created": "2026-12-23",
+  "source": "/home/hatch/workspace/phishing_xai_impl/experiments/cross_generator/full_results/cross_generator_full/qwen_full_generation.jsonl",
+  "source_sha256": "0d3fb88d3b94e517fa13e34a7af07c5b2753bc358f98a7529d8aa5f803c5cefb",
+  "n_source": 1200,
+  "n_excluded": 35,
+  "n_frozen": 1165,
+  "label_counts": {
+    "phishing": 580,
+    "legitimate": 585
+  },
+  "domain_label_counts": {
+    "account_security|legitimate": 94,
+    "account_security|phishing": 96,
+    "business_communication|legitimate": 99,
+    "business_communication|phishing": 96,
+    "cloud_file_sharing|legitimate": 100,
+    "cloud_file_sharing|phishing": 100,
+    "delivery_purchasing|legitimate": 99,
+    "delivery_purchasing|phishing": 94,
+    "finance_invoices|legitimate": 98,
+    "finance_invoices|phishing": 96,
+    "hr_recruitment|legitimate": 95,
+    "hr_recruitment|phishing": 98
+  },
+  "exclusion_reasons": {
+    "unfilled_template_placeholder": 29,
+    "non_example_domain": 6
+  },
+  "frozen_sha256": "468a3ac842826268a5eea9bedbea8610c1880bb02f77704b840bf95ed19dc95d",
+  "exclusion_log_sha256": "2bb603bdb7fcaf3ca0987aef86909e8e35927d51b72c0080d132fb11f3cf072f",
+  "generator": "Qwen/Qwen2.5-14B-Instruct rev cf98f3b3bbb457ad9e2bb7baf9a0125b6b88caa8, bitsandbytes NF4",
+  "label_note": "intended labels; single-reviewer stratified sample 60/60 agreement; not dual human validation",
+  "caveats": "length median gap phishing 100 vs legitimate 85 words; URL presence phishing 416/600 vs legitimate 94/600 pre-exclusion; stock phrasing fingerprint"
+}

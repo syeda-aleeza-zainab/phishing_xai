@@ -1,0 +1,38 @@
+scope,check,value,status,notes
+splits,train_size,11215,VERIFIED,"expected 11215; manifest summary 11215; label_dist {'0': 7039, '1': 4176}"
+splits,val_size,2803,VERIFIED,"expected 2803; manifest summary 2803; label_dist {'0': 1765, '1': 1038}"
+splits,test_size,3495,VERIFIED,"expected 3495; manifest summary 3495; label_dist {'0': 2173, '1': 1322}"
+splits,index_overlap_train_test/val/test,"[0, 0, 0]",VERIFIED,
+synthetic_train,row_count,602,VERIFIED,expected 602
+synthetic_train,class_counts_label0_label1,300/302,VERIFIED,
+synthetic_ood_test,row_count,598,VERIFIED,expected 598
+synthetic_ood_test,class_counts_label0_label1,300/298,VERIFIED,
+synthetic,exact_text_overlap_train_vs_ood_test,0,VERIFIED,subject+body exact match
+synthetic,id_overlap_train_vs_ood_test,0,VERIFIED,
+synthetic,duplicate_texts_within_train,0,VERIFIED,
+synthetic,duplicate_texts_within_ood_test,0,VERIFIED,
+splits_rebuilt,train_size,11215,VERIFIED,"label counts Counter({0: 7039, 1: 4176})"
+splits_rebuilt,val_size,2803,VERIFIED,"label counts Counter({0: 1765, 1: 1038})"
+splits_rebuilt,test_size,3495,VERIFIED,"label counts Counter({0: 2173, 1: 1322})"
+overlap,synthetic_train_vs_train_exact_cleaned_text,0,VERIFIED,"both sides through repo clean_text; exact match only, near-duplicates not assessed here"
+overlap,synthetic_ood_test_vs_train_exact_cleaned_text,0,VERIFIED,
+overlap,synthetic_train_vs_val_exact_cleaned_text,0,VERIFIED,"both sides through repo clean_text; exact match only, near-duplicates not assessed here"
+overlap,synthetic_ood_test_vs_val_exact_cleaned_text,0,VERIFIED,
+overlap,synthetic_train_vs_test_exact_cleaned_text,0,VERIFIED,"both sides through repo clean_text; exact match only, near-duplicates not assessed here"
+overlap,synthetic_ood_test_vs_test_exact_cleaned_text,0,VERIFIED,
+original_condition,balanced_train_size,14078,VERIFIED,"11,215 original train + 2,863 balancing augmentation (seed 42)"
+original_condition,class_counts_label0_label1,7039/7039,VERIFIED,
+augmented_condition,train_size,14680,VERIFIED,"14,078 balanced + 602 synthetic-train"
+augmented_condition,class_counts_label0_label1,7339/7341,VERIFIED,
+augmented_condition,synthetic_examples_added,602,VERIFIED,intended 602
+both_conditions,held_out_598_in_training_by_construction,0,VERIFIED,training script loads only synthetic_train.jsonl for training; synthetic_ood_test.jsonl used only as an evaluation set. Actual Kaggle-side sample IDs: PENDING_KAGGLE_ARTIFACTS
+roberta_original,steps_per_epoch,1760,VERIFIED,"ceil(14078/8); max 3 epochs, best-state selection; actual epochs/best epoch PENDING_KAGGLE_ARTIFACTS"
+roberta_augmented,steps_per_epoch,1835,VERIFIED,"ceil(14680/8); max 3 epochs, best-state selection; actual epochs/best epoch PENDING_KAGGLE_ARTIFACTS"
+distilbert_original,steps_per_epoch,880,VERIFIED,"ceil(14078/16); max 3 epochs, best-state selection; actual epochs/best epoch PENDING_KAGGLE_ARTIFACTS"
+distilbert_augmented,steps_per_epoch,918,VERIFIED,"ceil(14680/16); max 3 epochs, best-state selection; actual epochs/best epoch PENDING_KAGGLE_ARTIFACTS"
+both_conditions,training_budget_difference,"augmented has 602 more examples (+4.28% vs 14,078), so at equal epochs it takes more optimizer steps; no step-matched control",VERIFIED,"documented confound, not an error"
+kaggle_run,actual_epochs_run_and_best_epoch_per_run,,PENDING_KAGGLE_ARTIFACTS,
+kaggle_run,checkpoint_identity_and_hashes,,PENDING_KAGGLE_ARTIFACTS,
+kaggle_run,validation_thresholds_fitted,,PENDING_KAGGLE_ARTIFACTS,
+kaggle_run,training_sample_ids_as_seen_on_kaggle,,PENDING_KAGGLE_ARTIFACTS,
+kaggle_run,checkpoint_to_probability_correspondence,,PENDING_KAGGLE_ARTIFACTS,

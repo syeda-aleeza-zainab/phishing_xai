@@ -524,7 +524,7 @@ pre-audit artifacts (new dated copies): `~/workspace/phishing_xai_ieee/backup/Ph
   ("No single model wins everywhere" ×3).
 
 ### 11.10 Open follow-up items (NOT done — out of scope for this round)
-1. **Verdict generator still uses McNemar p as a precision condition.**
+1. **Verdict generator still uses McNemar p as a precision condition.** **[DONE in the Phase 1 closure, 2026-12-03 (defects D1–D7) — marked done 2026-12-10 during the consistency audit; original text below is the historical record.]**
    `scripts/run_system_complexity_report.py::build_system_verdict` (three conditions
    gap ≤ 1.0 pt, CI overlap, McNemar p > 0.05) must be changed to use the paired
    bootstrap CI instead of McNemar p for the precision leg, and
@@ -533,6 +533,7 @@ pre-audit artifacts (new dated copies): `~/workspace/phishing_xai_ieee/backup/Ph
    bootstrap reading in this round, but the generator and its output files still
    carry the McNemar-based wording. Recorded in the paper (§V-B), README.md and
    `results/RESULTS.md` §6 as notes.
+   *Resolution (2026-12-03 closure): `build_verdict` rewritten on the `_check_set` pattern; significance only from paired bootstrap CI; BiLSTM tail now cites the bootstrap CI [+0.30, +2.06]; `results/system_complexity_report.md/.json` regenerated 2026-12-03 01:25 PKT (grep: "McNemar p = " count 0 in both). The README.md stale-generator note was corrected 2026-12-10.*
 2. **Ablation-vs-faithfulness sample mismatch** (see §11.3 above): the k = 3
    ablation values do not match the k = 3 benchmark row, and RoBERTa/BiLSTM
    per-email ablation records are absent, so subset overlap cannot be verified.

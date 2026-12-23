@@ -7,6 +7,8 @@ local HEAD `6a23709`, clean tree.
 their source files in this audit) · **PENDING** (not run) · **FAILED** (ran, did not complete)
 · **NOT APPLICABLE** · **UNVERIFIED** (claimed but not traceable in this checkout).
 
+**Note (2026-12-10):** the authoritative Phase 1 inventory is `results/reproducibility_phase1/EXPERIMENT_INVENTORY.md` (47,934 B, 2026-12-02 19:15, inconsistencies I1–I23). This top-level file is the older Phase 0 inventory and is retained for the record; its checkpoint and test-count statements predate the Phase 1 closure and the 2026-12-10 consistency audit.
+
 Companion documents: `RESEARCH_AUDIT.md`, `DATASET_PROVENANCE.md`, `IMPLEMENTATION_PLAN.md`.
 Source of truth for claimed results: `results/RESULTS.md` (read in full by the audit).
 

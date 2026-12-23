@@ -1,0 +1,52 @@
+{
+  "n_body": 602,
+  "n_ctgan": 2000,
+  "continuous_ks_body_vs_ctgan": {
+    "email_word_count": 0.564,
+    "email_char_count": 0.593,
+    "uppercase_ratio": 0.572
+  },
+  "discrete_tvd_body_vs_ctgan": {
+    "n_urls": 0.291,
+    "has_url": 0.154,
+    "urgency_indicator": 0.065,
+    "click_lure_indicator": 0.075,
+    "account_threat_indicator": 0.13,
+    "generic_greeting_indicator": 0.086,
+    "has_at_sign": 0.413,
+    "has_long_number": 0.202,
+    "benign_business_indicator": 0.033,
+    "n_exclamation_marks": 0.51,
+    "html_tag_present": 0.008,
+    "html_anchor_count": 0.0,
+    "url_scheme": 0.339,
+    "url_tld_class": 0.253,
+    "url_subdomain_count": 0.157,
+    "url_hyphen_count": 0.172,
+    "url_is_ip_host": 0.156,
+    "url_is_shortener": 0.15,
+    "url_brand_mismatch": 0.156,
+    "url_max_token_entropy": 0.597,
+    "url_risk_score": 0.836
+  },
+  "medians": {
+    "email_word_count": {
+      "body": 39.0,
+      "ctgan": 170.0,
+      "real_train": 167.0
+    },
+    "email_char_count": {
+      "body": 246.0,
+      "ctgan": 1135.0,
+      "real_train": 906.0
+    },
+    "uppercase_ratio": {
+      "body": 0.04214452451030143,
+      "ctgan": 0.00096412428679445,
+      "real_train": 0.0
+    }
+  },
+  "mean_ks": 0.576,
+  "mean_tvd": 0.228,
+  "verdict": "Distributional pairing check only. CTGAN records were trained on real training-partition features; LLM bodies are modern AI-generated emails. Large KS on length features is expected (synthetic bodies are shorter than the real corpus). Records are NOT yet used as augmentation input: CTGAN quality gates (artefacts, label drift) were not passed; see ctgan/README.md."
+}

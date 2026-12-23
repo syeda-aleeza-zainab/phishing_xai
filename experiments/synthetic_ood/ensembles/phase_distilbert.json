@@ -1,0 +1,58 @@
+{
+ "checkpoint_format": "phishing_xai.distilbert.v1",
+ "model_name": "distilbert-base-uncased",
+ "synthetic": {
+  "n": 598,
+  "seconds": 99.16437435150146,
+  "metrics_at_0.5": {
+   "accuracy": 0.6404682274247492,
+   "precision": 0.643598615916955,
+   "recall": 0.6241610738255033,
+   "f1": 0.6337308347529813,
+   "roc_auc": 0.7105480984340045,
+   "pr_auc": 0.724671790877451,
+   "precision_at_recall_0.90": 0.5627615062761506,
+   "precision_at_recall_0.90_threshold": 0.0012657257029786706,
+   "confusion_matrix": [
+    [
+     197,
+     103
+    ],
+    [
+     112,
+     186
+    ]
+   ],
+   "false_positive_rate": 0.3433333333333333,
+   "n": 598
+  },
+  "note": "scored in the interrupted first run; probs file verified on resume"
+ },
+ "val": {
+  "n": 2803,
+  "seconds": 923.6962807178497,
+  "metrics_at_0.5": {
+   "accuracy": 0.9825187299322155,
+   "precision": 0.985279685966634,
+   "recall": 0.9672447013487476,
+   "f1": 0.9761789013125911,
+   "roc_auc": 0.9983521371999978,
+   "pr_auc": 0.9971152758995305,
+   "precision_at_recall_0.90": 0.9957805907172996,
+   "precision_at_recall_0.90_threshold": 0.982795774936676,
+   "confusion_matrix": [
+    [
+     1750,
+     15
+    ],
+    [
+     34,
+     1004
+    ]
+   ],
+   "false_positive_rate": 0.0084985835694051,
+   "n": 2803
+  }
+ },
+ "test200_max_abs_diff_vs_saved": 2.0191073417663574e-06
+}

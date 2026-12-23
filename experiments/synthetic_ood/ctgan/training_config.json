@@ -1,0 +1,100 @@
+{
+  "seed": 42,
+  "epochs": 200,
+  "batch_size": 500,
+  "pac": 10,
+  "embedding_dim": 128,
+  "generator_dim": [
+    256,
+    256
+  ],
+  "discriminator_dim": [
+    256,
+    256
+  ],
+  "generator_lr": 0.0002,
+  "discriminator_lr": 0.0002,
+  "enable_gpu": false,
+  "torch_threads": 2,
+  "n_sample": 2000,
+  "ctgan_version": "0.13.0",
+  "torch_version": "2.15.0+cpu",
+  "pandas_version": "2.3.3",
+  "continuous_columns": [
+    "email_word_count",
+    "email_char_count",
+    "n_urls",
+    "n_exclamation_marks",
+    "uppercase_ratio",
+    "url_subdomain_count",
+    "url_hyphen_count",
+    "url_max_token_entropy",
+    "url_risk_score",
+    "html_anchor_count"
+  ],
+  "discrete_columns": [
+    "has_url",
+    "urgency_indicator",
+    "click_lure_indicator",
+    "account_threat_indicator",
+    "generic_greeting_indicator",
+    "has_at_sign",
+    "has_long_number",
+    "benign_business_indicator",
+    "url_scheme",
+    "url_tld_class",
+    "url_is_ip_host",
+    "url_is_shortener",
+    "url_brand_mismatch",
+    "html_tag_present",
+    "label"
+  ],
+  "train_n": 11215,
+  "train_label_counts": {
+    "0": 7039,
+    "1": 4176
+  },
+  "winsorise_caps_p99.5_per_class": {
+    "email_word_count": {
+      "0": 4046.2600000000184,
+      "1": 3707.375
+    },
+    "email_char_count": {
+      "0": 21858.170000000344,
+      "1": 17847.375
+    },
+    "n_urls": {
+      "0": 17.0,
+      "1": 8.0
+    },
+    "n_exclamation_marks": {
+      "0": 18.6200000000008,
+      "1": 59.125
+    },
+    "html_anchor_count": {
+      "0": 0.0,
+      "1": 0.0
+    },
+    "url_subdomain_count": {
+      "0": 2.0,
+      "1": 1.0
+    },
+    "url_hyphen_count": {
+      "0": 1.0,
+      "1": 1.0
+    }
+  },
+  "uncapped_max": {
+    "email_word_count": 23343.0,
+    "email_char_count": 163679.0,
+    "n_urls": 4636.0,
+    "n_exclamation_marks": 414.0,
+    "html_anchor_count": 0.0,
+    "url_subdomain_count": 3.0,
+    "url_hyphen_count": 55.0
+  },
+  "feature_extraction_seconds": 11.21,
+  "ctgan_train_seconds": 780.96,
+  "sample_seconds": 0.2,
+  "total_seconds": 805.88
+}

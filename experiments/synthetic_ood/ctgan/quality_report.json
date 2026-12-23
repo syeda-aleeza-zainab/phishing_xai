@@ -1,0 +1,863 @@
+{
+  "n_real_train": 11215,
+  "n_synth": 2000,
+  "label_balance": {
+    "real_phishing_rate": 0.37235844850646455,
+    "synth_phishing_rate": 0.516,
+    "real_counts": {
+      "0": 7039,
+      "1": 4176
+    },
+    "synth_counts": {
+      "1": 1032,
+      "0": 968
+    }
+  },
+  "marginals": [
+    {
+      "feature": "email_word_count",
+      "type": "continuous",
+      "ks_overall": 0.06795608559964333,
+      "real_median": 167.0,
+      "synth_median": 170.0,
+      "real_mean": 332.8853530985288,
+      "synth_mean": 353.424,
+      "ks_label0": 0.08439344431672886,
+      "real_median_label0": 183.0,
+      "synth_median_label0": 188.5,
+      "ks_label1": 0.0574879711307137,
+      "real_median_label1": 147.0,
+      "synth_median_label1": 145.5
+    },
+    {
+      "feature": "email_char_count",
+      "type": "continuous",
+      "ks_overall": 0.12474632189032545,
+      "real_median": 906.0,
+      "synth_median": 1135.0,
+      "real_mean": 1746.4651801159173,
+      "synth_mean": 2137.298,
+      "ks_label0": 0.15785106355499873,
+      "real_median_label0": 1008.0,
+      "synth_median_label0": 1267.0,
+      "ks_label1": 0.12340171968279426,
+      "real_median_label1": 753.5,
+      "synth_median_label1": 1021.5
+    },
+    {
+      "feature": "n_urls",
+      "type": "continuous",
+      "ks_overall": 0.1340976370931788,
+      "real_median": 0.0,
+      "synth_median": 0.0,
+      "real_mean": 0.6950512706197057,
+      "synth_mean": 1.187,
+      "ks_label0": 0.11036547852049783,
+      "real_median_label0": 0.0,
+      "synth_median_label0": 0.0,
+      "ks_label1": 0.20633965962755052,
+      "real_median_label1": 0.0,
+      "synth_median_label1": 0.0
+    },
+    {
+      "feature": "n_exclamation_marks",
+      "type": "continuous",
+      "ks_overall": 0.1648642443156486,
+      "real_median": 0.0,
+      "synth_median": 1.0,
+      "real_mean": 1.5442661613909967,
+      "synth_mean": 2.26,
+      "ks_label0": 0.2316236340858897,
+      "real_median_label0": 0.0,
+      "synth_median_label0": 0.0,
+      "ks_label1": 0.06119687249398553,
+      "real_median_label1": 1.0,
+      "synth_median_label1": 1.0
+    },
+    {
+      "feature": "uppercase_ratio",
+      "type": "continuous",
+      "ks_overall": 0.4860320998662506,
+      "real_median": 0.0,
+      "synth_median": 0.00096412428679445,
+      "real_mean": 0.023547751885726748,
+      "synth_mean": 0.03145864891801145,
+      "ks_label0": 0.4061995505559932,
+      "real_median_label0": 0.0,
+      "synth_median_label0": 0.00119935211268625,
+      "ks_label1": 0.5991880513231755,
+      "real_median_label1": 0.0,
+      "synth_median_label1": 0.0008380818123897001
+    },
+    {
+      "feature": "url_subdomain_count",
+      "type": "continuous",
+      "ks_overall": 0.13659763709317874,
+      "real_median": -1.0,
+      "synth_median": -1.0,
+      "real_mean": -0.5749442710655372,
+      "synth_mean": -0.3825,
+      "ks_label0": 0.1144977099254566,
+      "real_median_label0": -1.0,
+      "synth_median_label0": -1.0,
+      "ks_label1": 0.20730865187561254,
+      "real_median_label1": -1.0,
+      "synth_median_label1": -1.0
+    },
+    {
+      "feature": "url_hyphen_count",
+      "type": "continuous",
+      "ks_overall": 0.13459763709317873,
+      "real_median": -1.0,
+      "synth_median": -1.0,
+      "real_mean": -0.7588943379402586,
+      "synth_mean": -0.6195,
+      "ks_label0": 0.11346465207421685,
+      "real_median_label0": -1.0,
+      "synth_median_label0": -1.0,
+      "ks_label1": 0.20440167513142649,
+      "real_median_label1": -1.0,
+      "synth_median_label1": -1.0
+    },
+    {
+      "feature": "url_max_token_entropy",
+      "type": "continuous",
+      "ks_overall": 0.5904558626839056,
+      "real_median": -1.0,
+      "synth_median": -0.9995907170201372,
+      "real_mean": -0.9692278198840838,
+      "synth_mean": -0.9258188592177967,
+      "ks_label0": 0.614255552594224,
+      "real_median_label0": -1.0,
+      "synth_median_label0": -0.999463761675895,
+      "ks_label1": 0.5662645905729305,
+      "real_median_label1": -1.0,
+      "synth_median_label1": -0.999700071600535
+    },
+    {
+      "feature": "url_risk_score",
+      "type": "continuous",
+      "ks_overall": 0.6195584039233171,
+      "real_median": 0.0,
+      "synth_median": 0.00071331903181025,
+      "real_mean": 0.02594917521176995,
+      "synth_mean": 0.045604421745751876,
+      "ks_label0": 0.5958024301442142,
+      "real_median_label0": 0.0,
+      "synth_median_label0": 0.0008475364044984,
+      "ks_label1": 0.6876113784193174,
+      "real_median_label1": 0.0,
+      "synth_median_label1": 0.00060848014514095
+    },
+    {
+      "feature": "html_anchor_count",
+      "type": "continuous",
+      "ks_overall": 0.0,
+      "real_median": 0.0,
+      "synth_median": 0.0,
+      "real_mean": 0.0,
+      "synth_mean": 0.0,
+      "ks_label0": 0.0,
+      "real_median_label0": 0.0,
+      "synth_median_label0": 0.0,
+      "ks_label1": 0.0,
+      "real_median_label1": 0.0,
+      "synth_median_label1": 0.0
+    },
+    {
+      "feature": "has_url",
+      "type": "discrete",
+      "tvd_overall": 0.1340976370931788,
+      "real_dist": {
+        "0": 0.7671,
+        "1": 0.2329
+      },
+      "synth_dist": {
+        "0": 0.633,
+        "1": 0.367
+      },
+      "tvd_label0": 0.11656382562793596,
+      "tvd_label1": 0.2005257061391785
+    },
+    {
+      "feature": "urgency_indicator",
+      "type": "discrete",
+      "tvd_overall": 0.006678555506018768,
+      "real_dist": {
+        "0": 0.9467,
+        "1": 0.0533
+      },
+      "synth_dist": {
+        "0": 0.94,
+        "1": 0.06
+      },
+      "tvd_label0": 0.0039467242130326805,
+      "tvd_label1": 0.005769402120645063
+    },
+    {
+      "feature": "click_lure_indicator",
+      "type": "discrete",
+      "tvd_overall": 0.001383637984841743,
+      "real_dist": {
+        "0": 0.9269,
+        "1": 0.0731
+      },
+      "synth_dist": {
+        "0": 0.9255,
+        "1": 0.0745
+      },
+      "tvd_label0": 0.03184251496092024,
+      "tvd_label1": 0.07398868395259736
+    },
+    {
+      "feature": "account_threat_indicator",
+      "type": "discrete",
+      "tvd_overall": 0.025857556843513124,
+      "real_dist": {
+        "0": 0.9864,
+        "1": 0.0136
+      },
+      "synth_dist": {
+        "0": 0.9605,
+        "1": 0.0395
+      },
+      "tvd_label0": 0.023977978652583776,
+      "tvd_label1": 0.027298850574712617
+    },
+    {
+      "feature": "generic_greeting_indicator",
+      "type": "discrete",
+      "tvd_overall": 0.01830584039233172,
+      "real_dist": {
+        "0": 0.9983,
+        "1": 0.0017
+      },
+      "synth_dist": {
+        "0": 0.98,
+        "1": 0.02
+      },
+      "tvd_label0": 0.010188512878073645,
+      "tvd_label1": 0.024759422614274294
+    },
+    {
+      "feature": "has_at_sign",
+      "type": "discrete",
+      "tvd_overall": 0.000880740080249659,
+      "real_dist": {
+        "0": 0.5776,
+        "1": 0.4224
+      },
+      "synth_dist": {
+        "0": 0.5785,
+        "1": 0.4215
+      },
+      "tvd_label0": 0.01842054128180773,
+      "tvd_label1": 0.07269669428851466
+    },
+    {
+      "feature": "has_long_number",
+      "type": "discrete",
+      "tvd_overall": 0.01656152474364686,
+      "real_dist": {
+        "1": 0.6341,
+        "0": 0.3659
+      },
+      "synth_dist": {
+        "1": 0.6175,
+        "0": 0.3825
+      },
+      "tvd_label0": 0.00300656671977495,
+      "tvd_label1": 0.04642252517152279
+    },
+    {
+      "feature": "benign_business_indicator",
+      "type": "discrete",
+      "tvd_overall": 0.0932639322336157,
+      "real_dist": {
+        "0": 0.8563,
+        "1": 0.1437
+      },
+      "synth_dist": {
+        "0": 0.763,
+        "1": 0.237
+      },
+      "tvd_label0": 0.1036337982362728,
+      "tvd_label1": 0.08473113249576761
+    },
+    {
+      "feature": "url_scheme",
+      "type": "discrete",
+      "tvd_overall": 0.1265976370931788,
+      "real_dist": {
+        "absent": 0.7671,
+        "http": 0.2169,
+        "https": 0.0121,
+        "other": 0.0038
+      },
+      "synth_dist": {
+        "absent": 0.6405,
+        "http": 0.3265,
+        "https": 0.021,
+        "other": 0.012
+      },
+      "tvd_label0": 0.10313407356182033,
+      "tvd_label1": 0.19858772164305447
+    },
+    {
+      "feature": "url_tld_class",
+      "type": "discrete",
+      "tvd_overall": 0.13159763709317882,
+      "real_dist": {
+        "absent": 0.7671,
+        "common": 0.1856,
+        "other": 0.0472,
+        "suspicious": 0.0001
+      },
+      "synth_dist": {
+        "absent": 0.6355,
+        "common": 0.252,
+        "other": 0.1115,
+        "suspicious": 0.001
+      },
+      "tvd_label0": 0.10313407356182032,
+      "tvd_label1": 0.20827764412367464
+    },
+    {
+      "feature": "url_is_ip_host",
+      "type": "discrete",
+      "tvd_overall": 0.13609763709317876,
+      "real_dist": {
+        "absent": 0.7671,
+        "0": 0.2275,
+        "1": 0.0054
+      },
+      "synth_dist": {
+        "absent": 0.631,
+        "0": 0.3495,
+        "1": 0.0195
+      },
+      "tvd_label0": 0.11139853637173765,
+      "tvd_label1": 0.20924663637173663
+    },
+    {
+      "feature": "url_is_shortener",
+      "type": "discrete",
+      "tvd_overall": 0.12959763709317879,
+      "real_dist": {
+        "absent": 0.7671,
+        "0": 0.2329
+      },
+      "synth_dist": {
+        "absent": 0.6375,
+        "0": 0.3625
+      },
+      "tvd_label0": 0.10106795785934095,
+      "tvd_label1": 0.2063396596275506
+    },
+    {
+      "feature": "url_brand_mismatch",
+      "type": "discrete",
+      "tvd_overall": 0.1355976370931788,
+      "real_dist": {
+        "absent": 0.7671,
+        "0": 0.2325,
+        "1": 0.0004
+      },
+      "synth_dist": {
+        "absent": 0.6315,
+        "0": 0.3625,
+        "1": 0.006
+      },
+      "tvd_label0": 0.110365478520498,
+      "tvd_label1": 0.20924663637173666
+    },
+    {
+      "feature": "html_tag_present",
+      "type": "discrete",
+      "tvd_overall": 0.008232501114578659,
+      "real_dist": {
+        "0": 0.9997,
+        "1": 0.0003
+      },
+      "synth_dist": {
+        "0": 0.9915,
+        "1": 0.0085
+      },
+      "tvd_label0": 0.006947273690031567,
+      "tvd_label1": 0.009450458879087582
+    },
+    {
+      "feature": "label",
+      "type": "discrete",
+      "tvd_overall": 0.14364155149353544,
+      "real_dist": {
+        "0": 0.6276,
+        "1": 0.3724
+      },
+      "synth_dist": {
+        "1": 0.516,
+        "0": 0.484
+      }
+    }
+  ],
+  "marginal_summary": {
+    "mean_ks_continuous": 0.2458905929558627,
+    "max_ks_continuous": 0.6195584039233171,
+    "mean_tvd_discrete": 0.07389277753009364,
+    "max_tvd_discrete": 0.14364155149353544
+  },
+  "correlation_spearman": {
+    "mean_abs_diff": 0.06517244118854053,
+    "median_abs_diff": 0.04122454626677155,
+    "max_abs_diff": 0.6939854926525196,
+    "worst_5_pairs": [
+      {
+        "pair": [
+          "email_word_count",
+          "email_char_count"
+        ],
+        "abs_diff": 0.6939854926525196,
+        "real_rho": 0.9746019632467111,
+        "synth_rho": 0.2806164705941915
+      },
+      {
+        "pair": [
+          "n_exclamation_marks",
+          "label"
+        ],
+        "abs_diff": 0.27843997494165207,
+        "real_rho": 0.42303941435890235,
+        "synth_rho": 0.14459943941725031
+      },
+      {
+        "pair": [
+          "n_urls",
+          "url_risk_score"
+        ],
+        "abs_diff": 0.23749766949225026,
+        "real_rho": 0.9512987045203829,
+        "synth_rho": 0.7138010350281326
+      },
+      {
+        "pair": [
+          "url_hyphen_count",
+          "url_risk_score"
+        ],
+        "abs_diff": 0.22974426645886337,
+        "real_rho": 0.9507155959617425,
+        "synth_rho": 0.7209713295028791
+      },
+      {
+        "pair": [
+          "url_subdomain_count",
+          "url_risk_score"
+        ],
+        "abs_diff": 0.2248965990047791,
+        "real_rho": 0.9443828284963506,
+        "synth_rho": 0.7194862294915715
+      }
+    ],
+    "named_pairs": {
+      "email_word_count x n_urls": {
+        "real_rho": -0.10098761403944355,
+        "synth_rho": -0.011706328729951325
+      },
+      "urgency_indicator x click_lure_indicator": {
+        "real_rho": 0.026337966742265278,
+        "synth_rho": 0.04057089806919373
+      },
+      "email_word_count x has_url": {
+        "real_rho": -0.1144324685527914,
+        "synth_rho": -0.024890146446433198
+      },
+      "email_word_count x email_char_count": {
+        "real_rho": 0.9746019632467111,
+        "synth_rho": 0.2806164705941915
+      },
+      "has_url x label": {
+        "real_rho": -0.20535447547824442,
+        "synth_rho": -0.09910746939409361
+      }
+    }
+  },
+  "mode_collapse": {
+    "synth_unique_row_fraction": 1.0,
+    "synth_duplicated_rows": 0,
+    "real_unique_row_fraction": 0.9686134641105663,
+    "distinct_values": {
+      "email_word_count": {
+        "real": 1468,
+        "synth": 724
+      },
+      "email_char_count": {
+        "real": 3872,
+        "synth": 1400
+      },
+      "n_urls": {
+        "real": 18,
+        "synth": 15
+      },
+      "n_exclamation_marks": {
+        "real": 50,
+        "synth": 30
+      },
+      "uppercase_ratio": {
+        "real": 2977,
+        "synth": 1581
+      },
+      "url_subdomain_count": {
+        "real": 4,
+        "synth": 4
+      },
+      "url_hyphen_count": {
+        "real": 3,
+        "synth": 3
+      },
+      "url_max_token_entropy": {
+        "real": 43,
+        "synth": 1196
+      },
+      "url_risk_score": {
+        "real": 15,
+        "synth": 1674
+      },
+      "html_anchor_count": {
+        "real": 1,
+        "synth": 1
+      },
+      "has_url": {
+        "real": 2,
+        "synth": 2
+      },
+      "urgency_indicator": {
+        "real": 2,
+        "synth": 2
+      },
+      "click_lure_indicator": {
+        "real": 2,
+        "synth": 2
+      },
+      "account_threat_indicator": {
+        "real": 2,
+        "synth": 2
+      },
+      "generic_greeting_indicator": {
+        "real": 2,
+        "synth": 2
+      },
+      "has_at_sign": {
+        "real": 2,
+        "synth": 2
+      },
+      "has_long_number": {
+        "real": 2,
+        "synth": 2
+      },
+      "benign_business_indicator": {
+        "real": 2,
+        "synth": 2
+      },
+      "url_scheme": {
+        "real": 4,
+        "synth": 4
+      },
+      "url_tld_class": {
+        "real": 4,
+        "synth": 4
+      },
+      "url_is_ip_host": {
+        "real": 3,
+        "synth": 3
+      },
+      "url_is_shortener": {
+        "real": 2,
+        "synth": 2
+      },
+      "url_brand_mismatch": {
+        "real": 3,
+        "synth": 3
+      },
+      "html_tag_present": {
+        "real": 2,
+        "synth": 2
+      },
+      "label": {
+        "real": 2,
+        "synth": 2
+      }
+    }
+  },
+  "category_coverage_ge_1pct": [
+    {
+      "feature": "has_url",
+      "value": "0",
+      "real_rate": 0.7670976370931788,
+      "synth_rate": 0.633,
+      "ratio_synth_over_real": 0.8251883064047425
+    },
+    {
+      "feature": "has_url",
+      "value": "1",
+      "real_rate": 0.23290236290682123,
+      "synth_rate": 0.367,
+      "ratio_synth_over_real": 1.5757676110260337
+    },
+    {
+      "feature": "urgency_indicator",
+      "value": "0",
+      "real_rate": 0.9466785555060188,
+      "synth_rate": 0.94,
+      "ratio_synth_over_real": 0.9929452764434397
+    },
+    {
+      "feature": "urgency_indicator",
+      "value": "1",
+      "real_rate": 0.053321444493981275,
+      "synth_rate": 0.06,
+      "ratio_synth_over_real": 1.1252508361204012
+    },
+    {
+      "feature": "click_lure_indicator",
+      "value": "0",
+      "real_rate": 0.9268836379848417,
+      "synth_rate": 0.9255,
+      "ratio_synth_over_real": 0.998507215007215
+    },
+    {
+      "feature": "click_lure_indicator",
+      "value": "1",
+      "real_rate": 0.07311636201515827,
+      "synth_rate": 0.0745,
+      "ratio_synth_over_real": 1.0189237804878049
+    },
+    {
+      "feature": "account_threat_indicator",
+      "value": "0",
+      "real_rate": 0.9863575568435131,
+      "synth_rate": 0.9605,
+      "ratio_synth_over_real": 0.9737848038329416
+    },
+    {
+      "feature": "account_threat_indicator",
+      "value": "1",
+      "real_rate": 0.013642443156486848,
+      "synth_rate": 0.0395,
+      "ratio_synth_over_real": 2.895375816993464
+    },
+    {
+      "feature": "generic_greeting_indicator",
+      "value": "0",
+      "real_rate": 0.9983058403923317,
+      "synth_rate": 0.98,
+      "ratio_synth_over_real": 0.9816630939621293
+    },
+    {
+      "feature": "has_at_sign",
+      "value": "0",
+      "real_rate": 0.5776192599197504,
+      "synth_rate": 0.5785,
+      "ratio_synth_over_real": 1.001524776165483
+    },
+    {
+      "feature": "has_at_sign",
+      "value": "1",
+      "real_rate": 0.4223807400802497,
+      "synth_rate": 0.4215,
+      "ratio_synth_over_real": 0.9979148195060165
+    },
+    {
+      "feature": "has_long_number",
+      "value": "1",
+      "real_rate": 0.6340615247436469,
+      "synth_rate": 0.6175,
+      "ratio_synth_over_real": 0.9738802559414992
+    },
+    {
+      "feature": "has_long_number",
+      "value": "0",
+      "real_rate": 0.3659384752563531,
+      "synth_rate": 0.3825,
+      "ratio_synth_over_real": 1.0452576754385965
+    },
+    {
+      "feature": "benign_business_indicator",
+      "value": "0",
+      "real_rate": 0.8562639322336157,
+      "synth_rate": 0.763,
+      "ratio_synth_over_real": 0.8910803915443091
+    },
+    {
+      "feature": "benign_business_indicator",
+      "value": "1",
+      "real_rate": 0.1437360677663843,
+      "synth_rate": 0.237,
+      "ratio_synth_over_real": 1.6488554590570719
+    },
+    {
+      "feature": "url_scheme",
+      "value": "absent",
+      "real_rate": 0.7670976370931788,
+      "synth_rate": 0.6405,
+      "ratio_synth_over_real": 0.8349654190398698
+    },
+    {
+      "feature": "url_scheme",
+      "value": "http",
+      "real_rate": 0.216941596076683,
+      "synth_rate": 0.3265,
+      "ratio_synth_over_real": 1.505013357994246
+    },
+    {
+      "feature": "url_scheme",
+      "value": "https",
+      "real_rate": 0.012126616139099421,
+      "synth_rate": 0.021,
+      "ratio_synth_over_real": 1.7317279411764706
+    },
+    {
+      "feature": "url_tld_class",
+      "value": "absent",
+      "real_rate": 0.7670976370931788,
+      "synth_rate": 0.6355,
+      "ratio_synth_over_real": 0.8284473439497849
+    },
+    {
+      "feature": "url_tld_class",
+      "value": "common",
+      "real_rate": 0.18564422648238965,
+      "synth_rate": 0.252,
+      "ratio_synth_over_real": 1.357435158501441
+    },
+    {
+      "feature": "url_tld_class",
+      "value": "other",
+      "real_rate": 0.04716897012929113,
+      "synth_rate": 0.1115,
+      "ratio_synth_over_real": 2.3638421550094515
+    },
+    {
+      "feature": "url_is_ip_host",
+      "value": "absent",
+      "real_rate": 0.7670976370931788,
+      "synth_rate": 0.631,
+      "ratio_synth_over_real": 0.8225810763687086
+    },
+    {
+      "feature": "url_is_ip_host",
+      "value": "0",
+      "real_rate": 0.22746321890325458,
+      "synth_rate": 0.3495,
+      "ratio_synth_over_real": 1.5365121520972167
+    },
+    {
+      "feature": "url_is_shortener",
+      "value": "absent",
+      "real_rate": 0.7670976370931788,
+      "synth_rate": 0.6375,
+      "ratio_synth_over_real": 0.8310545739858188
+    },
+    {
+      "feature": "url_is_shortener",
+      "value": "0",
+      "real_rate": 0.23290236290682123,
+      "synth_rate": 0.3625,
+      "ratio_synth_over_real": 1.5564462098009186
+    },
+    {
+      "feature": "url_brand_mismatch",
+      "value": "absent",
+      "real_rate": 0.7670976370931788,
+      "synth_rate": 0.6315,
+      "ratio_synth_over_real": 0.823232883877717
+    },
+    {
+      "feature": "url_brand_mismatch",
+      "value": "0",
+      "real_rate": 0.23254569772625946,
+      "synth_rate": 0.3625,
+      "ratio_synth_over_real": 1.5588333972392638
+    },
+    {
+      "feature": "html_tag_present",
+      "value": "0",
+      "real_rate": 0.9997325011145787,
+      "synth_rate": 0.9915,
+      "ratio_synth_over_real": 0.9917652961113094
+    },
+    {
+      "feature": "label",
+      "value": "0",
+      "real_rate": 0.6276415514935354,
+      "synth_rate": 0.484,
+      "ratio_synth_over_real": 0.7711407870436142
+    },
+    {
+      "feature": "label",
+      "value": "1",
+      "real_rate": 0.37235844850646455,
+      "synth_rate": 0.516,
+      "ratio_synth_over_real": 1.3857614942528735
+    }
+  ],
+  "rare_canary_generic_greeting": {
+    "real_rate_phishing": 0.004310344827586207,
+    "synth_rate_phishing": 0.029069767441860465,
+    "real_rate_overall": 0.0016941596076683013,
+    "synth_rate_overall": 0.02
+  },
+  "artefacts_delivered": {
+    "has_url0_but_n_urls_pos": 32,
+    "has_url1_but_n_urls_zero": 32,
+    "scheme_absent_xor_has_url0": 73,
+    "tld_absent_xor_has_url0": 67,
+    "ip_host_absent_xor_has_url0": 56,
+    "negative_counts": 0,
+    "uppercase_ratio_outside_0_1": 0,
+    "url_risk_outside_0_1": 0,
+    "char_count_lt_word_count": 158,
+    "rows_with_any_of_above": 278
+  },
+  "artefacts_raw_before_postprocess": {
+    "has_url0_but_n_urls_pos": 32,
+    "has_url1_but_n_urls_zero": 32,
+    "scheme_absent_xor_has_url0": 73,
+    "tld_absent_xor_has_url0": 67,
+    "ip_host_absent_xor_has_url0": 56,
+    "negative_counts": 703,
+    "uppercase_ratio_outside_0_1": 420,
+    "url_risk_outside_0_1": 327,
+    "char_count_lt_word_count": 159,
+    "rows_with_any_of_above": 279
+  },
+  "boundary_violations_delivered": {
+    "email_word_count": 2,
+    "email_char_count": 13,
+    "n_urls": 0,
+    "n_exclamation_marks": 0,
+    "uppercase_ratio": 0,
+    "url_subdomain_count": 0,
+    "url_hyphen_count": 0,
+    "url_max_token_entropy": 0,
+    "url_risk_score": 0,
+    "html_anchor_count": 0
+  },
+  "memorisation": {
+    "exact_match_rows_vs_train": 0,
+    "encoding": "continuous z-scored (train mean/std, clipped +-5) + one-hot discrete; Euclidean",
+    "synth_to_real_nn_distance": {
+      "mean": 1.1080391044447857,
+      "median": 0.7351758976934624,
+      "p5": 0.023172051154382183,
+      "min": 0.0021443359151212746
+    },
+    "real_holdout_to_real_nn_distance_baseline": {
+      "mean": 0.20831201365813728,
+      "median": 0.025530187919364664,
+      "p5": 0.0003782426130302082,
+      "min": 0.0,
+      "n_holdout": 2000,
+      "n_reference": 9215
+    },
+    "frac_synth_nn_below_real_baseline_p5": 0.0
+  }
+}

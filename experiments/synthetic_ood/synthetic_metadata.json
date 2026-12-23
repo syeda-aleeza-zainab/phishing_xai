@@ -1,0 +1,64 @@
+{
+  "generator": "Muse model family (single generator family, 4 subagent batches)",
+  "limitation": "Single-generator synthetic OOD; NOT real-world OOD; cross-generator evaluation with independent families remains future work.",
+  "total_generated": 1200,
+  "exact_duplicates_removed": 0,
+  "total_retained": 1200,
+  "label_counts": {
+    "1": 600,
+    "0": 600
+  },
+  "category_counts": {
+    "phishing_credential_harvest": 50,
+    "phishing_account_suspension": 50,
+    "legitimate_password_reset_security": 50,
+    "legitimate_bank_statement_transaction": 50,
+    "phishing_payment_invoice": 50,
+    "phishing_delivery_shipping": 50,
+    "legitimate_invoice_receipt": 50,
+    "legitimate_delivery_order": 50,
+    "bec_impersonation": 75,
+    "qr_code_phishing": 75,
+    "corporate_internal": 124,
+    "mfa_fatigue": 32,
+    "cloud_document_share": 32,
+    "hr_payroll": 32,
+    "tax_refund_government": 32,
+    "crypto_investment": 20,
+    "newsletter_marketing": 74,
+    "saas_notification": 74,
+    "credential_harvest": 25,
+    "account_suspension": 25,
+    "payment_invoice": 26,
+    "delivery_shipping": 26,
+    "password_reset_security": 26,
+    "bank_statement_transaction": 26,
+    "invoice_receipt": 26,
+    "delivery_order": 26,
+    "hr_announcement": 12,
+    "meeting_calendar": 12
+  },
+  "word_count": {
+    "mean": 70.82666666666667,
+    "median": 39.5,
+    "min": 16,
+    "max": 165
+  },
+  "leakage_check": {
+    "exact_overlap_with_test_split": 0,
+    "synthetic_vs_test_max_cosine_mean": 0.12829233768148277,
+    "synthetic_vs_test_max_cosine_max": 0.3285806334223501,
+    "n_above_0.90": 0,
+    "n_above_0.80": 0,
+    "within_synthetic_pairs_above_0.90": 0,
+    "within_synthetic_pairs_above_0.80": 0
+  },
+  "split": {
+    "seed": 42,
+    "stratified_by": "label+category",
+    "synthetic_train_n": 602,
+    "synthetic_ood_test_n": 598,
+    "rule": "synthetic_ood_test NEVER trained on, NEVER used for threshold fitting"
+  },
+  "safety": "Fictional identities/companies; .example placeholder domains; no real URLs/payloads."
+}

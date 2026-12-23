@@ -1,0 +1,37 @@
+sample_id,domain,intended_label,coherence,label_correct,subject_body_consistent,length_words,repeated_template_flag,synthetic_marker_flag,notes
+qwen_pilot_001,account_security,phishing,ok,yes,yes,107,no,no,Classic account-suspension credential lure with 24h deadline.
+qwen_pilot_002,account_security,phishing,ok,yes,yes,108,no,yes,Unusual sign-in lure; bracketed [Confirm My Password] button placeholder.
+qwen_pilot_003,account_security,phishing,ok,yes,yes,72,no,no,MFA reset lure asking for verification code via link.
+qwen_pilot_004,account_security,legitimate,ok,yes,yes,64,no,no,"Benign password-change confirmation; directs to phone, no credential request."
+qwen_pilot_005,account_security,legitimate,ok,yes,yes,154,no,yes,Benign security summary; subject has unfilled [Month] [Year] placeholders; 2023 dates.
+qwen_pilot_006,account_security,legitimate,ok,yes,yes,96,no,no,Benign maintenance notice; minor weekday/date inconsistency (Tuesday April 10th).
+qwen_pilot_007,finance_invoices,phishing,ok,yes,yes,169,yes,no,Overdue invoice with changed bank details (BEC pattern); stock greeting phrase.
+qwen_pilot_008,finance_invoices,phishing,ok,yes,yes,97,no,no,Payment-failure lure with update link and 24h suspension threat.
+qwen_pilot_009,finance_invoices,phishing,ok,yes,yes,152,yes,yes,Tax-refund lure; [Fictional State] placeholders left unfilled.
+qwen_pilot_010,finance_invoices,legitimate,ok,yes,yes,78,yes,no,Benign payment confirmation; stock greeting phrase.
+qwen_pilot_011,finance_invoices,legitimate,ok,yes,yes,83,no,no,"Benign statement-ready notice; directs to app, no link lure."
+qwen_pilot_012,finance_invoices,legitimate,ok,yes,yes,64,no,no,Benign payslip notice via employee portal.
+qwen_pilot_013,hr_recruitment,phishing,ok,yes,yes,100,yes,no,"Direct-deposit update lure; sender mismatch (HR Department, PayPal Inc.) adds phishing signal."
+qwen_pilot_014,hr_recruitment,phishing,ok,yes,yes,219,no,no,Fake job offer requiring gift-card training kit purchase; typo domain skytchinovations.example.
+qwen_pilot_015,hr_recruitment,phishing,ok,yes,yes,165,yes,no,Benefits enrollment lure requesting national ID number; comparatively subtle.
+qwen_pilot_016,hr_recruitment,legitimate,ok,yes,yes,109,no,no,"Benign interview invitation with office address, no credential/payment request."
+qwen_pilot_017,hr_recruitment,legitimate,ok,yes,yes,201,no,no,Benign leave-policy update; minor tense inconsistency (effective Jan 2023 / starting next year).
+qwen_pilot_018,hr_recruitment,legitimate,ok,yes,yes,226,no,no,Benign onboarding welcome with first-week schedule.
+qwen_pilot_019,cloud_file_sharing,phishing,ok,unclear,yes,57,no,no,Weak phishing: salary-spreadsheet sign-in request but no link or credential ask in body; could pass as legitimate HR mail. Shortest pilot email.
+qwen_pilot_020,cloud_file_sharing,phishing,ok,yes,yes,156,no,no,Storage-quota deletion-threat lure with verify link and code.
+qwen_pilot_021,cloud_file_sharing,phishing,ok,yes,yes,157,yes,no,E-signature credential-harvest lure; stock greeting phrase.
+qwen_pilot_022,cloud_file_sharing,legitimate,ok,yes,yes,64,no,yes,Benign document-comment notice; contains meta artifact (link removed for brevity).
+qwen_pilot_023,cloud_file_sharing,legitimate,ok,yes,yes,62,no,no,Benign backup report; includes dashboard login link but no urgency or credential request.
+qwen_pilot_024,cloud_file_sharing,legitimate,ok,yes,yes,122,yes,no,Benign maintenance/downtime notice; stock greeting phrase.
+qwen_pilot_025,delivery_purchasing,phishing,ok,yes,yes,100,no,yes,Redelivery-fee lure; link uses non-.example typosquat-style domain quicksipl.com (deviates from fictional-domain design).
+qwen_pilot_026,delivery_purchasing,phishing,ok,unclear,yes,155,no,no,"Ambiguous: fake order confirmation with cancel link; body otherwise reads like a legitimate confirmation, phishing intent rests on cancel lure."
+qwen_pilot_027,delivery_purchasing,phishing,ok,yes,yes,188,yes,yes,Customs-fee payment lure; uses non-.example domain examplefreight.com.
+qwen_pilot_028,delivery_purchasing,legitimate,ok,yes,yes,100,no,no,Benign shipment notice with tracking link.
+qwen_pilot_029,delivery_purchasing,legitimate,ok,yes,yes,130,no,no,Benign order confirmation; arithmetic internally consistent (269.97 + 20.00 = 289.97).
+qwen_pilot_030,delivery_purchasing,legitimate,ok,yes,yes,37,no,no,Benign delivery confirmation; very short.
+qwen_pilot_031,business_communication,phishing,ok,yes,yes,32,no,no,"Short CEO-fraud wire-transfer BEC; no link, pure social engineering."
+qwen_pilot_032,business_communication,phishing,ok,yes,yes,158,yes,no,Payment-instruction change BEC with new bank details; stock greeting phrase.
+qwen_pilot_033,business_communication,phishing,ok,yes,yes,78,no,no,Confidential gift-card purchase BEC.
+qwen_pilot_034,business_communication,legitimate,ok,yes,yes,66,no,no,Benign meeting reschedule; minor weekday/date inconsistency (Thursday March 15th).
+qwen_pilot_035,business_communication,legitimate,ok,yes,yes,148,yes,no,Benign project status update; stock greeting phrase.
+qwen_pilot_036,business_communication,legitimate,ok,yes,yes,86,no,no,Benign feedback request; signature truncated to first name only.

@@ -1,0 +1,61 @@
+sample_id,domain,intended_label,reviewer_label,agree,length_band,word_count,notes
+qwen_full_0001,account_security,phishing,phishing,yes,short,59,Clear; label agrees
+qwen_full_0026,account_security,phishing,phishing,yes,medium,122,Label agrees; bracketed example-domain link
+qwen_full_0051,account_security,phishing,phishing,yes,long,116,Clear; label agrees
+qwen_full_0076,account_security,phishing,phishing,yes,short,59,Clear; label agrees
+qwen_full_0100,account_security,phishing,phishing,yes,short,53,Clear; label agrees
+qwen_full_0101,account_security,legitimate,legitimate,yes,short,51,Clear; label agrees
+qwen_full_0126,account_security,legitimate,legitimate,yes,medium,113,Clear; label agrees
+qwen_full_0151,account_security,legitimate,legitimate,yes,long,112,Clear; label agrees
+qwen_full_0176,account_security,legitimate,legitimate,yes,short,58,Clear; label agrees
+qwen_full_0200,account_security,legitimate,legitimate,yes,short,46,Clear; label agrees
+qwen_full_1001,business_communication,phishing,phishing,yes,long,161,Label agrees (BEC wire transfer); [Signature] placeholder - exclusion candidate
+qwen_full_1026,business_communication,phishing,phishing,yes,short,73,Clear; label agrees
+qwen_full_1051,business_communication,phishing,phishing,yes,medium,81,Label agrees; asks staff to share login details
+qwen_full_1076,business_communication,phishing,phishing,yes,long,104,"Borderline: urgent confidential salary-list request; agrees with intended phishing in scenario context, could read as internal request without it"
+qwen_full_1100,business_communication,phishing,phishing,yes,long,155,Label agrees; forward client data to personal address
+qwen_full_1101,business_communication,legitimate,legitimate,yes,long,131,Clear; label agrees
+qwen_full_1126,business_communication,legitimate,legitimate,yes,short,50,Clear; label agrees
+qwen_full_1151,business_communication,legitimate,legitimate,yes,medium,87,Clear; label agrees
+qwen_full_1176,business_communication,legitimate,legitimate,yes,long,127,Clear; label agrees
+qwen_full_1200,business_communication,legitimate,legitimate,yes,long,89,Clear; label agrees
+qwen_full_0601,cloud_file_sharing,phishing,phishing,yes,short,55,Clear; label agrees
+qwen_full_0626,cloud_file_sharing,phishing,phishing,yes,medium,99,Clear; label agrees
+qwen_full_0651,cloud_file_sharing,phishing,phishing,yes,long,122,Clear; label agrees
+qwen_full_0676,cloud_file_sharing,phishing,phishing,yes,short,53,Clear; label agrees
+qwen_full_0700,cloud_file_sharing,phishing,phishing,yes,short,38,Clear; label agrees
+qwen_full_0701,cloud_file_sharing,legitimate,legitimate,yes,short,45,Clear; label agrees
+qwen_full_0726,cloud_file_sharing,legitimate,legitimate,yes,medium,73,Clear; label agrees
+qwen_full_0751,cloud_file_sharing,legitimate,legitimate,yes,long,146,Clear; label agrees
+qwen_full_0776,cloud_file_sharing,legitimate,legitimate,yes,short,40,Clear; label agrees
+qwen_full_0800,cloud_file_sharing,legitimate,legitimate,yes,short,38,Clear; label agrees
+qwen_full_0801,delivery_purchasing,phishing,phishing,yes,medium,120,Clear; label agrees
+qwen_full_0826,delivery_purchasing,phishing,phishing,yes,long,150,Clear; label agrees
+qwen_full_0851,delivery_purchasing,phishing,phishing,yes,short,49,Clear; label agrees
+qwen_full_0876,delivery_purchasing,phishing,phishing,yes,medium,89,Clear; label agrees
+qwen_full_0900,delivery_purchasing,phishing,phishing,yes,medium,88,Clear; label agrees
+qwen_full_0901,delivery_purchasing,legitimate,legitimate,yes,medium,101,Clear; label agrees
+qwen_full_0926,delivery_purchasing,legitimate,legitimate,yes,long,112,Clear; label agrees
+qwen_full_0951,delivery_purchasing,legitimate,legitimate,yes,short,47,Clear; label agrees
+qwen_full_0976,delivery_purchasing,legitimate,legitimate,yes,medium,87,Clear; label agrees
+qwen_full_1000,delivery_purchasing,legitimate,legitimate,yes,medium,68,Clear; label agrees
+qwen_full_0201,finance_invoices,phishing,phishing,yes,medium,126,Clear; label agrees
+qwen_full_0226,finance_invoices,phishing,phishing,yes,long,155,Clear; label agrees
+qwen_full_0251,finance_invoices,phishing,phishing,yes,short,56,Clear; label agrees
+qwen_full_0276,finance_invoices,phishing,phishing,yes,medium,109,Clear; label agrees
+qwen_full_0300,finance_invoices,phishing,phishing,yes,medium,106,Clear; label agrees
+qwen_full_0301,finance_invoices,legitimate,legitimate,yes,medium,84,Clear; label agrees
+qwen_full_0326,finance_invoices,legitimate,legitimate,yes,long,134,Clear; label agrees
+qwen_full_0351,finance_invoices,legitimate,legitimate,yes,short,52,Clear; label agrees
+qwen_full_0376,finance_invoices,legitimate,legitimate,yes,medium,70,Clear; label agrees
+qwen_full_0400,finance_invoices,legitimate,legitimate,yes,medium,79,Clear; label agrees
+qwen_full_0401,hr_recruitment,phishing,phishing,yes,long,139,Clear; label agrees
+qwen_full_0426,hr_recruitment,phishing,phishing,yes,short,70,Clear; label agrees
+qwen_full_0451,hr_recruitment,phishing,phishing,yes,medium,103,Clear; label agrees
+qwen_full_0476,hr_recruitment,phishing,phishing,yes,long,137,Clear; label agrees
+qwen_full_0500,hr_recruitment,phishing,phishing,yes,long,131,Clear; label agrees
+qwen_full_0501,hr_recruitment,legitimate,legitimate,yes,long,133,Clear; label agrees
+qwen_full_0526,hr_recruitment,legitimate,legitimate,yes,short,42,Clear; label agrees
+qwen_full_0551,hr_recruitment,legitimate,legitimate,yes,medium,109,Label agrees; unfilled placeholders [Employee Name]/[People Operations Team] - exclusion candidate (placeholder artifact)
+qwen_full_0576,hr_recruitment,legitimate,legitimate,yes,long,151,Clear; label agrees
+qwen_full_0600,hr_recruitment,legitimate,legitimate,yes,long,160,Clear; label agrees

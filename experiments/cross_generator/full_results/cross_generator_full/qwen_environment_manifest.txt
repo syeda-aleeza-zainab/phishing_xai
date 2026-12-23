@@ -1,0 +1,23 @@
+python: 3.13.16
+platform: Linux-6.18.67+-x86_64-with-glibc2.39
+torch: 2.11.0+cu130
+torch CUDA build: 13.0
+cuda available: True
+GPU 0: Tesla T4, total VRAM 14.56 GiB, free before loading 14.46 GiB
+GPU 1: Tesla T4, total VRAM 14.56 GiB, free before loading 14.46 GiB
+torch: 2.11.0+cu130
+transformers: 5.20.2
+accelerate: 1.15.0
+bitsandbytes: NOT INSTALLED (ModuleNotFoundError)
+torch (preinstalled/recorded): 2.11.0+cu130
+transformers (preinstalled/recorded): 5.20.2
+accelerate (preinstalled/recorded): 1.15.0
+bitsandbytes (preinstalled/recorded): 0.51.0
+torch CUDA build (import check): 13.0
+nvidia-smi before load: Tesla T4, 15360 MiB, 105 MiB, 14807 MiB
+Tesla T4, 15360 MiB, 105 MiB, 14807 MiB
+disk free before download: 19.5 GiB
+downloaded 27.52 GiB in 132.0s to /root/.cache/huggingface/hub/models--Qwen--Qwen2.5-14B-Instruct/snapshots/cf98f3b3bbb457ad9e2bb7baf9a0125b6b88caa8
+model loaded in 113.3s (download 132.0s separate); torch peak VRAM 9.39 GiB; free VRAM 5.01 GiB; pinned revision: cf98f3b3bbb457ad9e2bb7baf9a0125b6b88caa8
+nvidia-smi after load: Tesla T4, 15360 MiB, 9785 MiB, 5127 MiB
+Tesla T4, 15360 MiB, 105 MiB, 14807 MiB

@@ -1,0 +1,19 @@
+{
+  "n": 1165,
+  "phishing": 580,
+  "legitimate": 585,
+  "threshold": 0.5,
+  "max_length": 256,
+  "preprocessing": "clean_text(subject+newline+body)",
+  "runs": [
+    "roberta_original_seed42",
+    "roberta_augmented_seed42",
+    "distilbert_original_seed42",
+    "distilbert_original_seed1",
+    "distilbert_original_seed7",
+    "distilbert_augmented_seed42",
+    "distilbert_augmented_seed1",
+    "distilbert_augmented_seed7"
+  ],
+  "note": "intended labels; length/URL shortcut caveats in audit report"
+}

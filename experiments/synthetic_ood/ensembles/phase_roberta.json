@@ -1,0 +1,40 @@
+{
+ "checkpoint_keys": [
+  "epoch",
+  "model_state_dict",
+  "val_f1",
+  "val_metrics"
+ ],
+ "missing_keys": [],
+ "unexpected_keys": [],
+ "max_length": 512,
+ "batch": 32,
+ "length_sorted_batching": true,
+ "synthetic": {
+  "n": 598,
+  "seconds": 193.51941442489624,
+  "metrics_at_0.5": {
+   "accuracy": 0.6237458193979933,
+   "precision": 0.6083086053412463,
+   "recall": 0.6879194630872483,
+   "f1": 0.6456692913385826,
+   "roc_auc": 0.6678523489932885,
+   "pr_auc": 0.6400549788979795,
+   "precision_at_recall_0.90": 0.5478615071283096,
+   "precision_at_recall_0.90_threshold": 0.0019152226159349084,
+   "confusion_matrix": [
+    [
+     168,
+     132
+    ],
+    [
+     93,
+     205
+    ]
+   ],
+   "false_positive_rate": 0.44,
+   "n": 598
+  }
+ },
+ "test200_max_abs_diff_vs_saved": 2.3543834686279297e-06
+}
